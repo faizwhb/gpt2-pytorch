@@ -1,0 +1,45 @@
+# 30M-parameter model on TinyStories V2 (~2 h on an RTX 4070 Laptop).
+# Every option is listed; any of them can be overridden from the command line, e.g.
+#   python scripts/train.py --config tiny model.n_layer=8 train.out_dir=out/tiny_8L
+
+model:
+  seq_len: 256            # max context length (tokens)
+  vocab_size: 50257       # GPT-2 BPE
+  n_layer: 6              # depth: number of transformer blocks
+  n_head: 6               # attention heads per block (must divide n_embd)
+  n_embd: 384             # width of the residual stream
+  mlp_ratio: 4            # MLP hidden width = mlp_ratio * n_embd
+  activation: gelu        # gelu | relu
+  dropout: 0.0
+  bias: true              # biases in Linear and LayerNorm layers
+  tie_embeddings: true    # output layer shares the token-embedding weight
+  pos_emb: learned        # learned (GPT-2) | sinusoidal (fixed, original Transformer)
+
+optim:
+  name: adamw             # adamw | adam | sgd
+  lr: 1.0e-3              # peak learning rate
+  min_lr: 1.0e-4          # final learning rate
+  schedule: cosine        # cosine | linear | constant (after warmup)
+  warmup_steps: 500
+  weight_decay: 0.1       # on weight matrices / embeddings only
+  beta1: 0.9              # adam / adamw
+  beta2: 0.95             # adam / adamw
+  eps: 1.0e-8             # adam / adamw
+  momentum: 0.9           # sgd
+  grad_clip: 1.0          # max gradient norm, 0 = off
+
+train:
+  data_dir: data/tinystories
+  out_dir: out/tiny
+  init_from: scratch      # scratch | resume (from out_dir/ckpt.pt)
+  overwrite: false        # allow a scratch run to replace an existing out_dir/ckpt.pt
+  batch_size: 32          # micro-batch; tokens/step = batch_size * grad_accum_steps * seq_len = 32,768
+  grad_accum_steps: 4
+  max_steps: 10000
+  log_interval: 10
+  eval_interval: 250
+  eval_batches: 50
+  sample_interval: 500
+  sample_prompt: Once upon a time
+  seed: 1337
+  device: cuda
