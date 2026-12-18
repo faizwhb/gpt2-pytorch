@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="990" viewBox="0 0 880 990" role="img" aria-label="Multi-head causal self-attention">
+<title>Multi-head causal self-attention</title>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #0b0b0b; }
+  .t { font-size: 18px; font-weight: 600; }
+  .b { font-weight: 600; }
+  .s { font-size: 12px; fill: #52514e; }
+  .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #52514e; }
+  .mb { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; fill: #0b0b0b; }
+  .tie { fill: #6250d6; font-size: 12px; }
+  .bg { fill: #ffffff; }
+  .data { fill: #ffffff; stroke: #c3c2b7; stroke-width: 1.5; }
+  .emb { fill: #e8f1fc; stroke: #2a78d6; stroke-width: 1.5; }
+  .pos { fill: #e3f6ef; stroke: #1baf7a; stroke-width: 1.5; }
+  .att { fill: #fdeee6; stroke: #eb6834; stroke-width: 1.5; }
+  .attl { fill: #fff8f4; stroke: #eb6834; stroke-width: 1.5; }
+  .mlp { fill: #fdf3d8; stroke: #eda100; stroke-width: 1.5; }
+  .ln { fill: #f3f2ef; stroke: #898781; stroke-width: 1.5; }
+  .out { fill: #efedfb; stroke: #6250d6; stroke-width: 1.5; }
+  .frame { fill: #fbfbfa; stroke: #c3c2b7; stroke-width: 1.5; stroke-dasharray: 6 4; }
+  .a { stroke: #52514e; stroke-width: 1.5; fill: none; marker-end: url(#ah); }
+  .at { stroke: #6250d6; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; marker-end: url(#aht); }
+  .res { stroke: #c3c2b7; stroke-width: 6; fill: none; stroke-linecap: round; }
+</style>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#52514e"/></marker>
+  <marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#6250d6"/></marker>
+</defs>
+
+<rect width="880" height="990" rx="12" class="bg"/>
+<text x="40" y="38" text-anchor="start" class="t">Multi-head causal self-attention (gpt/model/attention.py)</text>
+<text x="40" y="60" text-anchor="start" class="s">nh heads of size hd = C / nh, computed in parallel as one batched matmul.</text>
+<text x="40" y="76" text-anchor="start" class="s">tiny: nh = 6, hd = 64    ·    GPT-2 small: nh = 12, hd = 64</text>
+<text x="712" y="108" text-anchor="start" class="s b">tensor shape</text>
+<rect x="330" y="96" width="220" height="34" rx="17" class="data"/>
+<text x="440" y="118" text-anchor="middle">x  (from ln_1)</text>
+<text x="712" y="128" text-anchor="start" class="m">(B, T, C)</text>
+<path d="M440,130 V152" class="a"/>
+<rect x="290" y="154" width="300" height="52" rx="8" class="att"/>
+<text x="440" y="176" text-anchor="middle" class="b">c_attn: Linear C → 3C</text>
+<text x="440" y="194" text-anchor="middle" class="s">Q, K and V from one matmul</text>
+<text x="712" y="185" text-anchor="start" class="m">(B, T, 3C)</text>
+<path d="M440,206 V222 H260 V240" class="a"/>
+<path d="M440,206 V240" class="a"/>
+<path d="M440,222 H620 V240" class="a"/>
+<rect x="190" y="242" width="140" height="34" rx="8" class="attl"/>
+<text x="260" y="264" text-anchor="middle" class="b">Q  (queries)</text>
+<rect x="370" y="242" width="140" height="34" rx="8" class="attl"/>
+<text x="440" y="264" text-anchor="middle" class="b">K  (keys)</text>
+<rect x="550" y="242" width="140" height="34" rx="8" class="attl"/>
+<text x="620" y="264" text-anchor="middle" class="b">V  (values)</text>
+<text x="712" y="264" text-anchor="start" class="m">(B, T, C) each</text>
+<path d="M260,276 V296" class="a"/>
+<rect x="221" y="298" width="110" height="30" rx="6" class="attl"/>
+<rect x="213" y="306" width="110" height="30" rx="6" class="attl"/>
+<rect x="205" y="314" width="110" height="30" rx="6" class="attl"/>
+<text x="260" y="334" text-anchor="middle" class="s">q: nh heads</text>
+<path d="M440,276 V296" class="a"/>
+<rect x="401" y="298" width="110" height="30" rx="6" class="attl"/>
+<rect x="393" y="306" width="110" height="30" rx="6" class="attl"/>
+<rect x="385" y="314" width="110" height="30" rx="6" class="attl"/>
+<text x="440" y="334" text-anchor="middle" class="s">k: nh heads</text>
+<path d="M620,276 V296" class="a"/>
+<rect x="581" y="298" width="110" height="30" rx="6" class="attl"/>
+<rect x="573" y="306" width="110" height="30" rx="6" class="attl"/>
+<rect x="565" y="314" width="110" height="30" rx="6" class="attl"/>
+<text x="620" y="334" text-anchor="middle" class="s">v: nh heads</text>
+<text x="40" y="318" text-anchor="start" class="s">split C = nh × hd</text>
+<text x="40" y="334" text-anchor="start" class="s">(view + transpose)</text>
+<text x="712" y="334" text-anchor="start" class="m">(B, nh, T, hd)</text>
+<path d="M260,344 V382 H300" class="a"/>
+<path d="M440,344 V382 H400" class="a"/>
+<rect x="220" y="384" width="260" height="52" rx="8" class="att"/>
+<text x="350" y="406" text-anchor="middle" class="b">scores = q · kᵀ / √hd</text>
+<text x="350" y="424" text-anchor="middle" class="s">how well each query matches each key</text>
+<text x="712" y="414" text-anchor="start" class="m">(B, nh, T, T)</text>
+<path d="M350,436 V462" class="a"/>
+<rect x="220" y="464" width="260" height="160" rx="8" class="data"/>
+<text x="350" y="486" text-anchor="middle" class="b">causal mask</text>
+<text x="350" y="503" text-anchor="middle" class="s">key j →</text>
+<rect x="306" y="510" width="22" height="22" fill="#fdeee6" stroke="#eb6834" stroke-width="0.8"/>
+<rect x="328" y="510" width="22" height="22" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="0.8"/>
+<text x="339.0" y="525" text-anchor="middle" style="font-size:10px;fill:#898781">−∞</text>
+<rect x="350" y="510" width="22" height="22" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="0.8"/>
+<text x="361.0" y="525" text-anchor="middle" style="font-size:10px;fill:#898781">−∞</text>
+<rect x="372" y="510" width="22" height="22" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="0.8"/>
+<text x="383.0" y="525" text-anchor="middle" style="font-size:10px;fill:#898781">−∞</text>
+<rect x="306" y="532" width="22" height="22" fill="#fdeee6" stroke="#eb6834" stroke-width="0.8"/>
+<rect x="328" y="532" width="22" height="22" fill="#fdeee6" stroke="#eb6834" stroke-width="0.8"/>
+<rect x="350" y="532" width="22" height="22" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="0.8"/>
+<text x="361.0" y="547" text-anchor="middle" style="font-size:10px;fill:#898781">−∞</text>
+<rect x="372" y="532" width="22" height="22" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="0.8"/>
+<text x="383.0" y="547" text-anchor="middle" style="font-size:10px;fill:#898781">−∞</text>
+<rect x="306" y="554" width="22" height="22" fill="#fdeee6" stroke="#eb6834" stroke-width="0.8"/>
+<rect x="328" y="554" width="22" height="22" fill="#fdeee6" stroke="#eb6834" stroke-width="0.8"/>
+<rect x="350" y="554" width="22" height="22" fill="#fdeee6" stroke="#eb6834" stroke-width="0.8"/>
+<rect x="372" y="554" width="22" height="22" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="0.8"/>
+<text x="383.0" y="569" text-anchor="middle" style="font-size:10px;fill:#898781">−∞</text>
+<rect x="306" y="576" width="22" height="22" fill="#fdeee6" stroke="#eb6834" stroke-width="0.8"/>
+<rect x="328" y="576" width="22" height="22" fill="#fdeee6" stroke="#eb6834" stroke-width="0.8"/>
+<rect x="350" y="576" width="22" height="22" fill="#fdeee6" stroke="#eb6834" stroke-width="0.8"/>
+<rect x="372" y="576" width="22" height="22" fill="#fdeee6" stroke="#eb6834" stroke-width="0.8"/>
+<text x="298" y="558" text-anchor="end" class="s">query i ↓</text>
+<text x="350" y="614" text-anchor="middle" class="s">future keys (j &gt; i) are set to −∞</text>
+<text x="40" y="540" text-anchor="start" class="s">position i can only</text>
+<text x="40" y="556" text-anchor="start" class="s">look at tokens 0 … i</text>
+<path d="M350,624 V650" class="a"/>
+<rect x="220" y="652" width="260" height="52" rx="8" class="att"/>
+<text x="350" y="674" text-anchor="middle" class="b">softmax over j</text>
+<text x="350" y="692" text-anchor="middle" class="s">each row sums to 1  (+ dropout)</text>
+<text x="712" y="682" text-anchor="start" class="m">(B, nh, T, T)</text>
+<text x="40" y="674" text-anchor="start" class="s">−∞ → weight 0:</text>
+<text x="40" y="690" text-anchor="start" class="s">the future gets no attention</text>
+<path d="M350,704 V730" class="a"/>
+<path d="M620,344 V757 H602" class="a"/>
+<rect x="300" y="732" width="300" height="52" rx="8" class="att"/>
+<text x="450" y="754" text-anchor="middle" class="b">weights @ v</text>
+<text x="450" y="772" text-anchor="middle" class="s">weighted mix of the visible tokens&#x27; values</text>
+<text x="712" y="762" text-anchor="start" class="m">(B, nh, T, hd)</text>
+<path d="M450,784 V808" class="a"/>
+<rect x="300" y="810" width="300" height="40" rx="8" class="data"/>
+<text x="450" y="835" text-anchor="middle">merge heads (transpose + reshape)</text>
+<text x="712" y="835" text-anchor="start" class="m">(B, T, C)</text>
+<path d="M450,850 V872" class="a"/>
+<rect x="300" y="874" width="300" height="52" rx="8" class="att"/>
+<text x="450" y="896" text-anchor="middle" class="b">c_proj: Linear C → C</text>
+<text x="450" y="914" text-anchor="middle" class="s">combine the heads  (+ dropout)</text>
+<text x="712" y="904" text-anchor="start" class="m">(B, T, C)</text>
+<path d="M450,926 V950" class="a"/>
+<text x="450" y="970" text-anchor="middle">back to the residual stream:  x = x + attn(ln_1(x))</text>
+</svg>
