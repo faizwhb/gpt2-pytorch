@@ -1,0 +1,15 @@
+# Generated: tokenized dataset (python scripts/prepare_data.py) and training runs (python scripts/train.py)
+/data/
+/out/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.egg-info/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
