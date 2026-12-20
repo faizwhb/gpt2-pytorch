@@ -2,6 +2,9 @@
 /data/
 /out/
 
+# Local tooling: regenerates the README figures in artifacts/
+/scripts/draw_diagrams.py
+
 # Python
 __pycache__/
 *.py[cod]
