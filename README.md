@@ -2,7 +2,7 @@
 
 GPT-2 implemented from scratch, trained on TinyStories, and verified against Hugging Face's implementation.
 
-**Contents:** [Overview](#overview) · [Architecture](#architecture) · [Training on TinyStories](#training-on-tinystories) · [Comparison with the Hugging Face implementation](#comparison-with-the-hugging-face-implementation) · [Code overview](#code-overview)
+**Contents:** [Overview](#overview) · [Architecture](#architecture) · [Training on TinyStories](#training-on-tinystories) · [What the trained model learned](#what-the-trained-model-learned) · [Comparison with the Hugging Face implementation](#comparison-with-the-hugging-face-implementation) · [Code overview](#code-overview)
 
 ---
 
@@ -19,7 +19,7 @@ The goal is to understand how a GPT-style language model works by building every
 
 ## Architecture
 
-The figures below zoom in one level at a time: the whole model, one block, the attention inside a block, then the layers at both ends: how token ids become vectors and back, a worked example, the position embeddings, where each layer attends, and which words a prediction depends on.
+The figures below zoom in one level at a time: the whole model, one block, the attention inside a block, and the layers that turn token ids into vectors and back.
 
 **Notation** used in the figures and the code (`B, T, C = x.shape` in the attention module):
 
@@ -79,37 +79,6 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 - **Probabilities:** softmax turns the V logits into probabilities. In this real example from the trained `tiny` model, "Once upon a time" is followed by "," with probability 0.934.
 - **In code:** `GPT.forward` and `GPT.generate` in [gpt/model/gpt.py](gpt/model/gpt.py), `PositionalEmbedding` in [gpt/model/embeddings.py](gpt/model/embeddings.py).
 
-### Figure 6: positional embeddings
-
-Attention weighs tokens by how well their content matches; it has no notion of order of its own. So each position *t* gets a vector `wpe[t]`, added to the token's vector: `x = wte[id] + wpe[t]`. The same word then enters the model differently at different positions.
-
-![Cosine similarity between position vectors: before training all pairs are unrelated; after training, nearby positions are similar and distant positions opposite; the sinusoidal table, for reference, is most similar along the diagonal and stays positive](artifacts/position_similarity.svg)
-
-- **Before training (left):** `wpe` is random, so every pair of positions is unrelated, with similarity ≈ 0.
-- **After training (middle):** neighboring positions are similar (cosine similarity 0.81 at distance 1, 0.46 at 50) and distant ones opposite (−0.32 at 200). The model learned that positions are ordered without ever being told.
-- **Two options** (`model.pos_emb`): `learned`, a trainable T × C table (the default, as in GPT-2), or `sinusoidal`, a fixed formula with no parameters (right, for reference).
-- **In code:** `PositionalEmbedding` in [gpt/model/embeddings.py](gpt/model/embeddings.py).
-
-### Figure 7: how far back each layer attends
-
-![One histogram per layer of how many tokens back each prediction needs to cover 90% of its attention: layer 2 is a narrow spike around 12 tokens, layers 3 and 4 wider, layers 5 and 6 spread from about 26 to 140 tokens, and layer 1 sits near the far end](artifacts/attention_by_layer.svg)
-
-- **What's measured:** on validation text, for every token that predicts the next one (t − 1 → t), how many tokens back cover 90% of its attention, averaged over heads. That's its reach, and each layer gets one histogram of it over 8,192 predictions. The context length is T = 256, and each of these predictions has 128–255 tokens before it.
-- **Sliding window:** layer 2's reach is nearly fixed. Its median is 12 tokens, only 7% of the tokens it could see, and 80% of predictions fall within 9–18.
-- **As far as needed:** layers 5 and 6 reach anywhere from about 26 to 140 tokens (median about 85, 45% of their context), depending on the text. Layer 1 always spreads over most of the context (median 150 tokens, 78%).
-
-### Figure 8: which words matter for the next word
-
-![Two sentences, each run as the original and as perturbed copies with one earlier word replaced by "it": replacing the verb or the noun collapses the probability of the correct next word, while replacing other words leaves it unchanged](artifacts/word_importance.svg)
-
-- **The experiment:** for each sentence, make perturbed copies that each replace one earlier word with "it", run the model on each, and compare p(correct word) with the original. Here p is the softmax over the scores `h · wte[v]` of all V tokens (figure 4), and `h` is the model's final vector at the last word.
-- **The verb and the noun carry the prediction:**
-  - Replacing "pet" drops p(dog) from 99% to 0.4%, and the model guesses "next" instead.
-  - Replacing "dog" drops it to 28%: the model still expects an animal but isn't sure which.
-  - "picked" (→ <0.1%) and "key" (→ 4%) behave the same way.
-- **Other words don't matter:** perturbing "park", "big", "garden" or "shiny" leaves the prediction at 98–100%.
-- **Inside the model:** the last layer's contribution to the correct word's score comes almost entirely from the noun, while the verb's influence arrives through the local layers 2 and 3, where the predicting word gives it 24–36% of its attention.
-
 ---
 
 ## Training on TinyStories
@@ -165,6 +134,43 @@ A model can be run on a known story in two ways, which differ in where each inpu
 - **Teacher-forced (how training works):** the input is always the real text. A wrong guess is forgotten, because the next input is the real word again, and the training loss is measured this way.
 - **Free-running (how generation works):** the input is the model's own previous guess. After one "wrong" guess ("Bob" + "o"), it reads its own "Bobo" and writes a different, still sensible story.
 - **So:** a low loss means good guesses given the real text, not that the model reproduces that text when writing on its own; there are many good continuations. `scripts/simulate.py` runs both walks on any story.
+
+---
+
+## What the trained model learned
+
+These figures look inside the trained `tiny` model from the previous section.
+
+### Figure 6: positional embeddings
+
+Attention weighs tokens by how well their content matches; it has no notion of order of its own. So each position *t* gets a vector `wpe[t]`, added to the token's vector: `x = wte[id] + wpe[t]`. The same word then enters the model differently at different positions.
+
+![Cosine similarity between position vectors: before training all pairs are unrelated; after training, nearby positions are similar and distant positions opposite; the sinusoidal table, for reference, is most similar along the diagonal and stays positive](artifacts/position_similarity.svg)
+
+- **Before training (left):** `wpe` is random, so every pair of positions is unrelated, with similarity ≈ 0.
+- **After training (middle):** neighboring positions are similar (cosine similarity 0.81 at distance 1, 0.46 at 50) and distant ones opposite (−0.32 at 200). The model learned that positions are ordered without ever being told.
+- **Two options** (`model.pos_emb`): `learned`, a trainable T × C table (the default, as in GPT-2), or `sinusoidal`, a fixed formula with no parameters (right, for reference).
+- **In code:** `PositionalEmbedding` in [gpt/model/embeddings.py](gpt/model/embeddings.py).
+
+### Figure 7: how far back each layer attends
+
+![One histogram per layer of how many tokens back each prediction needs to cover 90% of its attention: layer 2 is a narrow spike around 12 tokens, layers 3 and 4 wider, layers 5 and 6 spread from about 26 to 140 tokens, and layer 1 sits near the far end](artifacts/attention_by_layer.svg)
+
+- **What's measured:** on validation text, for every token that predicts the next one (t − 1 → t), how many tokens back cover 90% of its attention, averaged over heads. That's its reach, and each layer gets one histogram of it over 8,192 predictions. The context length is T = 256, and each of these predictions has 128–255 tokens before it.
+- **Sliding window:** layer 2's reach is nearly fixed. Its median is 12 tokens, only 7% of the tokens it could see, and 80% of predictions fall within 9–18.
+- **As far as needed:** layers 5 and 6 reach anywhere from about 26 to 140 tokens (median about 85, 45% of their context), depending on the text. Layer 1 always spreads over most of the context (median 150 tokens, 78%).
+
+### Figure 8: which words matter for the next word
+
+![Two sentences, each run as the original and as perturbed copies with one earlier word replaced by "it": replacing the verb or the noun collapses the probability of the correct next word, while replacing other words leaves it unchanged](artifacts/word_importance.svg)
+
+- **The experiment:** for each sentence, make perturbed copies that each replace one earlier word with "it", run the model on each, and compare p(correct word) with the original. Here p is the softmax over the scores `h · wte[v]` of all V tokens (figure 4), and `h` is the model's final vector at the last word.
+- **The verb and the noun carry the prediction:**
+  - Replacing "pet" drops p(dog) from 99% to 0.4%, and the model guesses "next" instead.
+  - Replacing "dog" drops it to 28%: the model still expects an animal but isn't sure which.
+  - "picked" (→ <0.1%) and "key" (→ 4%) behave the same way.
+- **Other words don't matter:** perturbing "park", "big", "garden" or "shiny" leaves the prediction at 98–100%.
+- **Inside the model:** the last layer's contribution to the correct word's score comes almost entirely from the noun, while the verb's influence arrives through the local layers 2 and 3, where the predicting word gives it 24–36% of its attention.
 
 ---
 
