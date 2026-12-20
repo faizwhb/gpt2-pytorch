@@ -187,9 +187,8 @@
 <text x="368" y="497" text-anchor="middle" class="m">(C → V)</text>
 <path d="M488,475 H514" class="a"/>
 <rect x="516" y="440" width="170" height="70" rx="8" class="data"/>
-<text x="601" y="463" text-anchor="middle" class="b">logits</text>
-<text x="601" y="481" text-anchor="middle" class="s">one score per token  (V)</text>
-<text x="601" y="497" text-anchor="middle" class="m">“,” = 15.97 (highest)</text>
+<text x="601" y="468" text-anchor="middle" class="b">logits</text>
+<text x="601" y="488" text-anchor="middle" class="s">one score per token  (V)</text>
 <path d="M686,475 H712" class="a"/>
 <rect x="714" y="455" width="96" height="40" rx="8" class="ln"/>
 <text x="762" y="480" text-anchor="middle">softmax</text>
@@ -209,7 +208,7 @@
 <text x="911.5" y="517" text-anchor="start" class="m">0.000</text>
 <path d="M920,526 V556" class="a"/>
 <rect x="560" y="558" width="440" height="56" rx="8" class="data"/>
-<text x="780" y="580" text-anchor="middle" class="b">pick “,” (id 11)</text>
+<text x="780" y="580" text-anchor="middle" class="b">pick “,”</text>
 <text x="780" y="598" text-anchor="middle" class="s">greedy = most likely, or sample  →  decode: “Once upon a time,”</text>
 <text x="560" y="640" text-anchor="start" class="s">…then append it and run the model again for the next token.</text>
 <path d="M368,438 V204 H400" class="at"/>
