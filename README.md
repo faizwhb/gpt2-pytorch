@@ -190,8 +190,6 @@ OpenAI's GPT-2 was trained on **WebText**, about 40 GB of web pages, and **never
 | `tiny` (this project) | 30M | TinyStories | **1.352** | **64.5%** |
 | GPT-2 (OpenAI) | 124M | WebText | 2.618 | 43.7% |
 
-The 4× smaller model wins because it specialized in children's stories; on ordinary web text GPT-2 would win easily.
-
 ### The same story through both models
 
 `scripts/simulate.py` accepts `--ckpt hf:gpt2`, which runs OpenAI's GPT-2 through this project's own model class. Here is the story from [Teacher-forced vs. free-running](#teacher-forced-vs-free-running), with the same 10-token prompt given to both models:
