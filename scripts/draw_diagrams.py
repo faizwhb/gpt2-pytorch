@@ -64,8 +64,8 @@ STYLE = """
 
 
 class SVG:
-    def __init__(self, w, h, title):
-        self.w, self.h, self.parts = w, h, []
+    def __init__(self, w, h, title, top=0):
+        self.w, self.h, self.top, self.parts = w, h, top, []
         self.title = title
 
     def add(self, s):
@@ -88,17 +88,16 @@ class SVG:
     def save(self, name):
         body = "\n".join(self.parts)
         svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" '
-               f'viewBox="0 0 {self.w} {self.h}" role="img" aria-label="{escape(self.title)}">\n'
+               f'viewBox="0 {self.top} {self.w} {self.h}" role="img" aria-label="{escape(self.title)}">\n'
                f'<title>{escape(self.title)}</title>{STYLE}\n'
-               f'<rect width="{self.w}" height="{self.h}" rx="12" class="bg"/>\n{body}\n</svg>\n')
+               f'<rect{f' y="{self.top}"' if self.top else ""} width="{self.w}" height="{self.h}" rx="12" class="bg"/>\n{body}\n</svg>\n')
         (OUT / name).write_text(svg, encoding="utf-8")
 
 
 # ---------------------------------------------------------------------------------------------------------
 # 1. Overview: the stack of blocks on the residual stream
 # ---------------------------------------------------------------------------------------------------------
-d = SVG(780, 850, "GPT-2 architecture overview")
-d.text(40, 38, "GPT-2 architecture", "t", "start")
+d = SVG(780, 828, "GPT-2 architecture overview", top=22)
 d.text(40, 60, "B batch · T sequence length · C width · N blocks · V vocabulary size", "s", "start")
 
 SX = 300  # x of the residual stream
