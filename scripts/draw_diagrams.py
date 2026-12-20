@@ -799,7 +799,7 @@ def causal_mask_figure(ckpt_path: Path):
 
     CELL, LAB, GAP, Y0 = 46, 46, 92, 148
     MW = LAB + n * CELL
-    d = SVG(40 + 3 * MW + 2 * GAP + 10, 486, "The causal mask")
+    d = SVG(40 + 3 * MW + 2 * GAP + 10, Y0 + n * CELL + 24, "The causal mask")
     d.text(40, 38, "The causal mask: a word can only attend to itself and the words before it", "t", "start")
     d.text(40, 60, f"One real attention head (layer {MASK_LAYER}, head {MASK_HEAD}) of the trained model on “{MASK_TEXT}”. "
                    "Row = the word attending (query), column = the word attended to (key).", "s", "start")
@@ -837,13 +837,6 @@ def causal_mask_figure(ckpt_path: Path):
     i_saw, j_dog = 1, n - 1
     d.add(f'<rect x="{x1 + LAB + j_dog * CELL - 2}" y="{Y0 + i_saw * CELL - 2}" width="{CELL + 2}" height="{CELL + 2}" rx="4" '
           'fill="none" stroke="#eb6834" stroke-width="2"/>')
-    yb = Y0 + n * CELL + 34
-    d.text(40, yb, f"Without the mask, “{words[i_saw]}” would score the future word “{words[j_dog]}” highest ({scores[i_saw, j_dog]:.1f}, outlined). "
-                   "The mask sets every future score to −∞, so after the softmax", "s", "start")
-    d.text(40, yb + 16, "its weight is exactly 0, and each row spreads its attention over the current and earlier words only: "
-                        "a lower-triangular matrix.", "s", "start")
-    d.text(40, yb + 40, "The same mask is applied in every head of every layer; in code it is one masked_fill before the softmax "
-                        "(gpt/model/attention.py).", "s", "start")
     d.save("causal_mask.svg")
 
 

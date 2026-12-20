@@ -66,8 +66,6 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 
 ![The causal mask on one real attention head: the raw scores for every pair of words, then the scores for future words set to minus infinity, then the softmax, which turns those into zeros and leaves a lower-triangular matrix whose rows sum to 1](artifacts/causal_mask.svg)
 
-- **Why it's needed:** the raw scores (left) include every pair of words, the future too. Here "saw" would give its highest score to "dog", a word that comes after it.
-- **What it does:** the mask sets every future score to −∞ (middle), so after the softmax its weight is exactly 0 (right). Each row then spreads its attention over the current and earlier words only, which gives a lower-triangular matrix.
 - **In code:** a single `masked_fill` before the softmax in [gpt/model/attention.py](gpt/model/attention.py), applied in every head of every layer.
 
 ### Figure 5: input, token ids → embeddings
