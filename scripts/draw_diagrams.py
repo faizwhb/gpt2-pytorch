@@ -57,6 +57,8 @@ STYLE = """
     <path d="M0,0 L10,5 L0,10 z" fill="#52514e"/></marker>
   <marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
     <path d="M0,0 L10,5 L0,10 z" fill="#6250d6"/></marker>
+  <marker id="aho" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#eb6834"/></marker>
 </defs>
 """
 
@@ -651,7 +653,7 @@ def teacher_forcing_figure(ckpt_path: Path):
     COL, X0, BW, BH = 72, 190, 60, 26
     GOOD, BAD, ORANGE = "#0ca30c", "#d03b3b", "#eb6834"
     cx = lambda k: X0 + k * COL + BW / 2
-    d = SVG(X0 + N * COL + 30, 500, "Teacher-forced vs. free-running")
+    d = SVG(X0 + N * COL + 30, 520, "Teacher-forced vs. free-running")
     d.text(40, 38, "Teacher-forced vs. free-running: where does each input word come from?", "t", "start")
     d.text(40, 60, f"Prompt: “{tok.decode(ids[:P])}”. Each column is one step: the model reads the input word (with everything", "s", "start")
     d.text(40, 76, "before it) and guesses the next word.", "s", "start")
@@ -685,16 +687,19 @@ def teacher_forcing_figure(ckpt_path: Path):
         d.path(f"M{cx(k)},{y2 + BH} V{y2 + 54}")
         box(k, y2 + 56, w(fr_guesses[k]), "#ffffff", "#52514e")
         if k + 1 < N:  # the guess becomes the next input
-            d.add(f'<path d="M{cx(k) + BW / 2 - 4},{y2 + 60} C{cx(k) + COL / 2 + 6},{y2 + 44} {cx(k) + COL / 2 - 6},{y2 + 42} '
-                  f'{cx(k + 1) - BW / 2 + 4},{y2 + BH - 2}" fill="none" stroke="{ORANGE}" stroke-width="1.5" marker-end="url(#ah)"/>')
-    d.text(40, y2 + 118, "real text", "s", "start")
+            d.add(f'<path d="M{cx(k) + BW / 2 - 2},{y2 + 62} C{cx(k) + COL / 2 + 8},{y2 + 46} {cx(k) + COL / 2 - 8},{y2 + 40} '
+                  f'{cx(k + 1) - BW / 2 + 6},{y2 + BH + 2}" fill="none" stroke="{ORANGE}" stroke-width="2.5" marker-end="url(#aho)"/>')
+    d.text(40, y2 + 119, "real text", "s", "start")
+    d.text(40, y2 + 133, "(for comparison)", "s", "start")
     for k in range(N):
-        d.text(cx(k), y2 + 118, w(real_inputs[k]), "m")
+        d.add(f'<rect x="{X0 + k * COL}" y="{y2 + 102}" width="{BW}" height="{BH}" rx="5" fill="#ffffff" '
+              'stroke="#c3c2b7" stroke-width="1.2" stroke-dasharray="4 3"/>')
+        d.text(cx(k), y2 + 119, w(real_inputs[k]), "m")
     first_off = next((k for k in range(N) if fr_inputs[k] != real_inputs[k]), N)
 
-    d.text(40, 466, "Teacher-forced: each mistake is forgotten, because the next input is the real word again.", "s", "start")
-    d.text(40, 482, f"Free-running: from step {first_off + 1} on the model reads its own guesses (orange) and writes its own story: "
-                    f"“{tok.decode(free).strip()}…”.", "s", "start")
+    d.text(40, 470, "Teacher-forced: each mistake is forgotten, because the next input is the real word again.", "s", "start")
+    d.text(40, 486, f"Free-running: each guess (orange arrow) becomes the next input. From step {first_off + 1} on, the inputs differ from", "s", "start")
+    d.text(40, 502, f"the real text (orange boxes), and the model writes its own story: “{tok.decode(free).strip()}…”.", "s", "start")
     d.save("teacher_forcing.svg")
 
 
