@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="868" height="520" viewBox="0 0 868 520" role="img" aria-label="Teacher-forced vs. free-running">
+<svg xmlns="http://www.w3.org/2000/svg" width="868" height="370" viewBox="0 80 868 370" role="img" aria-label="Teacher-forced vs. free-running">
 <title>Teacher-forced vs. free-running</title>
 <style>
   text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #0b0b0b; }
@@ -31,10 +31,7 @@
     <path d="M0,0 L10,5 L0,10 z" fill="#eb6834"/></marker>
 </defs>
 
-<rect width="868" height="520" rx="12" class="bg"/>
-<text x="40" y="38" text-anchor="start" class="t">Teacher-forced vs. free-running: where does each input word come from?</text>
-<text x="40" y="60" text-anchor="start" class="s">Prompt: “Once upon a time, there was a unique bird”. Each column is one step: the model reads the input word (with everything</text>
-<text x="40" y="76" text-anchor="start" class="s">before it) and guesses the next word.</text>
+<rect y="80" width="868" height="370" rx="12" class="bg"/>
 <text x="40" y="102" text-anchor="start" class="b">Teacher-forced (training)</text>
 <text x="40" y="133" text-anchor="start" class="s">input: the real text</text>
 <text x="40" y="189" text-anchor="start" class="s">model&#x27;s guess</text>
@@ -168,7 +165,4 @@
 <text x="724.0" y="419" text-anchor="middle" class="m">race</text>
 <rect x="766" y="402" width="60" height="26" rx="5" fill="#ffffff" stroke="#c3c2b7" stroke-width="1.2" stroke-dasharray="4 3"/>
 <text x="796.0" y="419" text-anchor="middle" class="m">with</text>
-<text x="40" y="470" text-anchor="start" class="s">Teacher-forced: each mistake is forgotten, because the next input is the real word again.</text>
-<text x="40" y="486" text-anchor="start" class="s">Free-running: each guess (orange arrow) becomes the next input. From step 4 on, the inputs differ from</text>
-<text x="40" y="502" text-anchor="start" class="s">the real text (orange boxes), and the model writes its own story: “named Bobo. Bobo loved to fly…”.</text>
 </svg>

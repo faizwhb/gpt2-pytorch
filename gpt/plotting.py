@@ -81,7 +81,7 @@ def write_curves_svg(run_dir: Path, out_path: Path) -> Path:
         add(f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="{width}" stroke-linejoin="round"{d}/>')
 
     # loss: log scale, train dashed under val solid
-    PW, PH, TOP, GAP = 260, 200, 104, 66  # panel width and height; all three in one row
+    PW, PH, TOP, GAP = 260, 200, 50, 66  # panel width and height; all three in one row
     LX, LY, LW, LH = 70, TOP, PW, PH
     lo, hi = 1.2, 12.0
     y_loss = lambda v: LY + (math.log(hi) - math.log(v)) / (math.log(hi) - math.log(lo)) * LH
@@ -113,8 +113,6 @@ def write_curves_svg(run_dir: Path, out_path: Path) -> Path:
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
            f'font-family="system-ui, -apple-system, Segoe UI, sans-serif" role="img" aria-label="Training curves">'
            f'<rect width="{W}" height="{H}" rx="12" fill="#ffffff"/>'
-           f'<text x="40" y="38" font-size="18" font-weight="600" fill="{INK}">Training the tiny model on TinyStories</text>'
-           f'<text x="40" y="60" font-size="12" fill="{MUTED}">Evaluated every 250 steps on held-out validation text and on training text.</text>'
            + "".join(parts) + "</svg>\n")
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
