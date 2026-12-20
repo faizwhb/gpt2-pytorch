@@ -126,7 +126,7 @@ A sample from the final checkpoint (prompt "Once upon a time"):
 
 The grammar and story structure are right; what's still weak is keeping the plot consistent over longer stretches.
 
-### Teacher-forced vs. free-running
+### Teacher-Forced vs Free-Running
 
 A model can be run on a known story in two ways, which differ in where each input word comes from:
 
@@ -138,7 +138,7 @@ A model can be run on a known story in two ways, which differ in where each inpu
 
 ---
 
-## What the trained model learned
+## What the Trained Model Learned
 
 These figures look inside the trained `tiny` model from the previous section.
 
@@ -152,7 +152,7 @@ Attention weighs tokens by how well their content matches; it has no notion of o
 - **After training (middle):** neighboring positions are similar (cosine similarity 0.81 at distance 1, 0.46 at 50) and distant ones opposite (−0.32 at 200). The model learned that positions are ordered without ever being told.
 - **Two options** (`model.pos_emb`): `learned`, a trainable T × C table (the default, as in GPT-2), or `sinusoidal`, a fixed formula with no parameters (right, for reference).
 
-### Context length vs Attention
+### Context Length vs Attention
 
 To predict the next word, the last token looks back at earlier tokens through attention. An interesting question to ask is how far back it looks: does every layer use the whole context, or do some layers only look at the last few words?
 
@@ -179,13 +179,13 @@ To predict the next word, the model reads every earlier word, but not every word
 
 ---
 
-## Comparison with the Hugging Face implementation
+## Comparison with the Hugging Face Implementation
 
-### Parity check: same weights, same outputs
+### Parity Check: Same Weights, Same Outputs
 
 Every weight in this project's `GPT` class has the same shape as in OpenAI's GPT-2, so its weights load directly, and the outputs then match Hugging Face's `GPT2LMHeadModel` up to float32 rounding: the architecture is exactly GPT-2 (`scripts/check_hf_parity.py`).
 
-### `tiny` vs. OpenAI's GPT-2 on TinyStories
+### `tiny` vs OpenAI's GPT-2 on TinyStories
 
 OpenAI's GPT-2 was trained on **WebText**, about 40 GB of web pages, and **never saw TinyStories**. `tiny` was trained only on TinyStories. Both are scored on the same TinyStories validation text:
 
@@ -194,7 +194,7 @@ OpenAI's GPT-2 was trained on **WebText**, about 40 GB of web pages, and **never
 | `tiny` (this project) | 30M | TinyStories | **1.352** | **64.5%** |
 | GPT-2 (OpenAI) | 124M | WebText | 2.618 | 43.7% |
 
-### The same story through both models
+### The Same Story Through Both Models
 
 ![The same story given to tiny and to OpenAI's GPT-2, teacher-forced: each model reads the real text and guesses each next word, and wrong guesses are marked with the real word](artifacts/tiny_vs_gpt2.svg)
 
@@ -202,9 +202,9 @@ Both models read the same real story (teacher-forced) and guess each next word; 
 
 ---
 
-## Code overview
+## Code Overview
 
-### Project structure
+### Project Structure
 
 ```
 gpt2-pytorch/
@@ -251,7 +251,7 @@ pip install -e .                  # install the gpt package and its dependencies
 
 `pip install -e .` is an editable install: the package points at this repo, so code changes apply immediately and configs like `configs/tiny.yaml` are found by name. To reproduce the exact tested versions, first run `pip install -r requirements.txt`. For torch, pick the build that matches your CUDA version.
 
-### How the pieces connect
+### How the Pieces Connect
 
 ```
 prepare_data.py ─► gpt.data.prepare ─► data/tinystories/{train,val}.bin
@@ -322,7 +322,7 @@ train:
 | `optim` | `name` (adamw \| adam \| sgd), `lr`, `min_lr`, `schedule` (cosine \| linear \| constant), `warmup_steps`, `weight_decay`, `beta1`, `beta2`, `eps`, `momentum` (sgd), `grad_clip` (0 = off) |
 | `train` | `data_dir`, `out_dir`, `init_from` (scratch \| resume), `overwrite`, `batch_size`, `grad_accum_steps`, `max_steps`, `log_interval`, `eval_interval`, `eval_batches`, `sample_interval`, `sample_prompt`, `seed`, `device` |
 
-### Entry points
+### Entry Points
 
 | Script | What it does |
 |---|---|

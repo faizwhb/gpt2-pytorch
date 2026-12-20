@@ -667,7 +667,7 @@ def tiny_vs_gpt2_figure(ckpt_path: Path):
     COL, X0, BW, BH = 72, 170, 64, 26
     GOOD, BAD = "#0ca30c", "#d03b3b"
     cx = lambda k: X0 + k * COL + BW / 2
-    d = SVG(X0 + N * COL + 30, 330, "The same story through tiny and GPT-2")
+    d = SVG(X0 + N * COL + 30, 298, "The same story through tiny and GPT-2")
     d.text(40, 38, "The same story through both models, teacher-forced", "t", "start")
     d.text(40, 60, f"Prompt: “{tok.decode(ids[:P])}”. Both models read the real text and guess each next word.", "s", "start")
     y = 96
@@ -685,7 +685,6 @@ def tiny_vs_gpt2_figure(ckpt_path: Path):
             d.text(cx(k), yy + 17, w(guesses[name][k]), "mb")
             d.text(cx(k), yy + BH + 15, "✓" if ok else f"✗ {w(real_next[k])}", "s", "middle",
                    f' style="fill:{GOOD if ok else BAD};font-weight:600;font-size:11px"')
-    d.text(40, 312, "✗ shows the real next word. tiny was trained on TinyStories; OpenAI's GPT-2 on WebText, which has no TinyStories.", "s", "start")
     d.save("tiny_vs_gpt2.svg")
 
 
