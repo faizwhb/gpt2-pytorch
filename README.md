@@ -235,11 +235,12 @@ gpt2-pytorch/
 
 ### Setup
 
-Python 3.12 with the pinned packages:
+Create a Python 3.12 environment and install the pinned packages:
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt     # pick the torch build for your CUDA version (see the file)
+python -m venv .venv              # create the environment
+source .venv/bin/activate         # activate it
+pip install -r requirements.txt   # install the packages (pick the torch build for your CUDA version)
 ```
 
 ### How the pieces connect

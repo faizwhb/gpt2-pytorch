@@ -12,16 +12,17 @@ Usage, entry points and results are in [README.md](README.md). This file records
 
 ## 1. Environment
 
-Reuse the existing venv:
+Create a Python 3.12 environment and install the pinned packages:
 
 ```bash
-source /home/faiz/workspace/pet_projects/rag_baselines/venv/bin/activate
+python -m venv .venv              # create the environment
+source .venv/bin/activate         # activate it
+pip install -r requirements.txt   # torch 2.6, datasets, transformers, tokenizers, pyyaml, pillow
 ```
 
-Verified: Python 3.12, torch 2.6.0 (CUDA 12.4), datasets 4.8.3, transformers 5.3.0, tokenizers 0.22.2, pyyaml 6.0.3.
-GPU: RTX 4070 Laptop, 8 GB VRAM. The GPT-2 tokenizer loads (vocab 50257, EOS = 50256).
-Nothing extra to install. pytest isn't in the venv, so the tests use the built-in `unittest`.
-For a fresh setup elsewhere, `requirements.txt` pins the same versions.
+`requirements.txt` pins the versions the project was tested with (torch 2.6.0, datasets 4.8.3, transformers 5.3.0,
+tokenizers 0.22.2). For torch, install the build that matches your CUDA version. The tests use the built-in `unittest`,
+so nothing extra is needed to run them.
 
 ---
 
