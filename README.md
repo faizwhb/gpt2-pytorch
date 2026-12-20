@@ -26,7 +26,7 @@ Design decisions and progress against the original plan are recorded in [PLAN.md
 
 ## Architecture
 
-The figures below zoom in one level at a time: the whole model, one block, the attention inside a block, then the layers at both ends.
+The figures below zoom in one level at a time: the whole model, one block, the attention inside a block, then the layers at both ends: how token ids become vectors and back, and a worked example.
 
 **Notation** used in the figures and the code (`B, T, C = x.shape` in the attention module):
 
@@ -69,7 +69,15 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 4. **Mix and merge:** each position's output is a weighted average of the value vectors it can see. The heads are concatenated back to C and mixed by `c_proj`.
 5. **In code:** [gpt/model/attention.py](gpt/model/attention.py), written out by hand: about 15 lines of tensor operations, with no fused kernels.
 
-### Figure 4: input and output layers
+### Figure 4: token ids ↔ vectors, one matrix used both ways
+
+![The input multiplies a one-hot vector by the V × C matrix wte, which picks out the token's row; the output multiplies the hidden state by wte transposed, giving one logit per token, the dot product with each token's vector](artifacts/embedding_matrix.svg)
+
+- **Input:** a token id is equivalent to a one-hot vector of length V, with a 1 at position *id*. Multiplying it by `wte (V × C)` picks out row *id*, so an embedding is just a lookup. The code does the lookup directly (`self.wte(idx)`) instead of the multiplication.
+- **Output:** the final hidden state `h (1 × C)` times `wteᵀ (C × V)` gives V logits, where `logit[v] = h · wte[v]`. The token whose own vector `h` points along scores highest.
+- **One matrix:** both directions use the same `wte`, transposed at the output. This is the shared input/output embedding from figure 1.
+
+### Figure 5: input and output layers, a worked example
 
 ![Input: the text is tokenized into ids, each id selects a row of the token-embedding table, the row for its position is added from the position table, giving one vector per token. Output: the last hidden state is multiplied with the transposed token-embedding table to get one logit per vocabulary token, softmax turns them into probabilities, and the next token is picked](artifacts/input_output.svg)
 
@@ -371,7 +379,7 @@ GPT-2 small itself has 124.4M parameters. The difference is the position table: 
 | [scripts/simulate.py](scripts/simulate.py) | Teacher-forced and free-running walks from the same true prompt, next to the ground truth; `--interactive` steps one token per Enter key | nothing (prints to stdout) |
 | [scripts/plot.py](scripts/plot.py) | Training curves from one or more runs' `log.csv` | `out/training_curves.html`; with `--png`, a static image |
 | [scripts/check_hf_parity.py](scripts/check_hf_parity.py) | Loads OpenAI's GPT-2 into `GPT` and compares logits, predictions, loss and greedy generation with Hugging Face | nothing (prints PASS/FAIL; exits non-zero on mismatch) |
-| [scripts/draw_diagrams.py](scripts/draw_diagrams.py) | Draws the four architecture figures | `artifacts/*.svg` |
+| [scripts/draw_diagrams.py](scripts/draw_diagrams.py) | Draws the five architecture figures | `artifacts/*.svg` |
 
 Useful options:
 - **`train.py`:** `--config` (a name in `configs/` or a path), `--dry_run`, then any number of `section.key=value` overrides. Resume an interrupted run with `train.init_from=resume`. A scratch run refuses to overwrite an existing `ckpt.pt` unless you pass `train.overwrite=true`.

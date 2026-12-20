@@ -1,8 +1,9 @@
-"""Draw the four architecture diagrams used in the README, as plain (hand-editable) SVG files.
+"""Draw the five architecture diagrams used in the README, as plain (hand-editable) SVG files.
 
     artifacts/architecture_overview.svg   the whole model: embeddings -> N blocks on the residual stream -> output head
     artifacts/transformer_block.svg       one block: ln_1 -> attention -> add, ln_2 -> MLP -> add
     artifacts/attention.svg               multi-head causal self-attention, step by step with tensor shapes
+    artifacts/embedding_matrix.svg        token ids -> vectors (one-hot x wte) and back (h x wte^T), one shared matrix
     artifacts/input_output.svg            token ids -> embeddings, and hidden state -> logits -> next token
 
 Usage: python scripts/draw_diagrams.py [--out artifacts]
@@ -226,7 +227,85 @@ d.text(450, 970, "back to the residual stream:  x = x + attn(ln_1(x))", "", "mid
 d.save("attention.svg")
 
 # ---------------------------------------------------------------------------------------------------------
-# 4. Input and output layers
+# 4. Token ids <-> vectors: one matrix used both ways
+# ---------------------------------------------------------------------------------------------------------
+d = SVG(920, 680, "Token ids to vectors and back with one matrix")
+d.text(40, 38, "Token ids ↔ vectors: one matrix, used both ways", "t", "start")
+d.text(40, 60, "wte is a V × C matrix whose row v is the vector of token v. Both the lookup at the input and the scoring", "s", "start")
+d.text(40, 76, "at the output are multiplications with this same matrix.", "s", "start")
+CS = 14  # cell size
+LIGHT, BLUE, VIOLET = "#e8f1fc", "#2a78d6", "#6250d6"
+ROW_PATTERN = [0.9, 0.35, 0.7, 0.2, 0.8, 0.5]  # the highlighted token's C numbers (as shades)
+
+
+def cell(x, y, fill, opacity=1.0, stroke="#ffffff"):
+    d.add(f'<rect x="{x}" y="{y}" width="{CS}" height="{CS}" fill="{fill}" fill-opacity="{opacity:.2f}" '
+          f'stroke="{stroke}" stroke-width="1"/>')
+
+
+# ---- input: one-hot(id) x wte = wte[id]
+d.text(40, 112, "Input: token id → vector", "b", "start")
+ID, Y0 = 5, 200  # index of the token's 1 in the one-hot vector; y of its row
+for k in range(14):
+    x = 80 + k * CS
+    cell(x, Y0, BLUE if k == ID else "#f3f2ef", 1.0, "#c3c2b7")
+    d.text(x + CS / 2, Y0 + 11, "1" if k == ID else "0", "", "middle",
+           ' style="font-size:9px;fill:' + ("#ffffff" if k == ID else "#898781") + '"')
+d.text(80 + ID * CS + CS / 2, Y0 - 8, "id", "m")
+d.text(178, Y0 + 34, "one-hot(id)", "s"); d.text(178, Y0 + 50, "(1 × V)", "m")
+d.text(298, Y0 + 12, "×", "b")
+MX, MY = 320, Y0 - ID * CS  # wte drawn so that row ID lines up with the one-hot vector
+for r in range(14):
+    for c in range(6):
+        if r == ID:
+            cell(MX + c * CS, MY + r * CS, BLUE, ROW_PATTERN[c])
+        else:
+            cell(MX + c * CS, MY + r * CS, BLUE, 0.12)
+d.text(MX + 42, MY - 10, "wte", "b"); d.text(MX + 42, MY + 14 * CS + 18, "(V × C)", "m")
+d.text(426, Y0 + 12, "=", "b")
+for c in range(6):
+    cell(448 + c * CS, Y0, BLUE, ROW_PATTERN[c])
+d.text(490, Y0 + 34, "wte[id]", "m"); d.text(490, Y0 + 50, "(1 × C)", "m")
+d.text(580, 176, "A one-hot vector times wte picks out", "s", "start")
+d.text(580, 192, "row id: an embedding is a lookup.", "s", "start")
+d.text(580, 214, "code: self.wte(idx) = wte[idx]", "m", "start")
+
+# divider
+d.add('<path d="M40,380 H880" stroke="#e1e0d9" stroke-width="1"/>')
+
+# ---- output: h x wte^T = logits
+d.text(40, 412, "Output: vector → token id", "b", "start")
+WIN, Y1 = 9, 520  # column of the winning token; y of the row vectors
+H_PATTERN = [0.8, 0.3, 0.75, 0.25, 0.85, 0.45]
+for c in range(6):
+    cell(80 + c * CS, Y1, "#52514e", H_PATTERN[c])
+d.text(122, Y1 + 34, "h", "m"); d.text(122, Y1 + 50, "(1 × C)", "m")
+d.text(196, Y1 + 12, "×", "b")
+TX, TY = 218, Y1 - 3 * CS  # wte transposed: C rows x V columns
+for r in range(6):
+    for c in range(14):
+        cell(TX + c * CS, TY + r * CS, BLUE, ROW_PATTERN[r] if c == WIN else 0.12)
+d.text(TX + 98, TY - 10, "wteᵀ", "b"); d.text(TX + 98, TY + 6 * CS + 18, "(C × V)", "m")
+d.text(TX + WIN * CS + CS / 2, TY + 6 * CS + 34, "column v = row v of wte", "s")
+d.text(434, Y1 + 12, "=", "b")
+LOGITS = [0.15, 0.3, 0.1, 0.45, 0.2, 0.55, 0.1, 0.35, 0.25, 1.0, 0.2, 0.4, 0.15, 0.3]
+for k in range(14):
+    cell(456 + k * CS, Y1, VIOLET, LOGITS[k])
+d.text(456 + WIN * CS + CS / 2, Y1 - 8, "max", "s")
+d.text(554, Y1 + 34, "logits", "m"); d.text(554, Y1 + 50, "(1 × V)", "m")
+d.path(f"M{456 + 14 * CS + 8},{Y1 + 7} H{456 + 14 * CS + 34}")
+d.rect(690, Y1 - 12, 190, 38, "ln", 6); d.text(785, Y1 + 12, "softmax → pick → id", "")
+d.text(40, 636, "logit[v] = h · wte[v]: each score is the dot product of h with one token's vector, so the token whose vector h points", "s", "start")
+d.text(40, 652, "along scores highest. Greedy decoding picks it; sampling draws from the softmax probabilities.", "s", "start")
+
+# the shared matrix
+d.path(f"M{MX + 42},{MY + 14 * CS + 26} V{TY - 44} H{TX + 98} V{TY - 28}", "at")
+d.add(f'<text x="{MX + 52}" y="{TY - 50}" text-anchor="start" class="tie">'
+      'the same wte, transposed (shared)</text>')
+d.save("embedding_matrix.svg")
+
+# ---------------------------------------------------------------------------------------------------------
+# 5. Input and output layers: a worked example
 # ---------------------------------------------------------------------------------------------------------
 d = SVG(1040, 700, "Input and output layers: token ids to embeddings and back")
 d.text(40, 38, "Input and output layers: token ids → vectors → next-token probabilities", "t", "start")
