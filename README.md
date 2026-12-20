@@ -33,16 +33,15 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 | hd | size of each head, C / nh | (derived) | 64 |
 | V | vocabulary size | `model.vocab_size` | 50,257 |
 
-### Figure 1: overview
+### Figure 1: architecture overview
 
 ![GPT-2 architecture overview: the embeddings start the residual stream; N transformer blocks each read the stream and add their update back to it; then a final LayerNorm and the output head, which shares its weights with the token embedding, produce logits](artifacts/architecture_overview.svg)
 
 - **Residual stream:** one C-dimensional vector per token, running from the embeddings to the output head.
 - **Blocks:** each block reads the stream and adds its update back (`x = x + Δ(x)`), so every later block sees the embeddings plus all earlier updates.
-- **Output head:** a final LayerNorm, then multiplying by the transposed embedding matrix, gives V logits per token.
 - **Shared embedding matrix:** the same V × C matrix is used at the input (figure 5) and the output (figure 6).
 
-### Figure 2: one transformer block
+### Figure 2: single block of a transformer
 
 ![One transformer block: LayerNorm then multi-head attention, added to the residual stream; then LayerNorm then the MLP, added to the residual stream](artifacts/transformer_block.svg)
 
@@ -50,7 +49,7 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 - **MLP:** each token is processed on its own.
 - Each one normalizes its input with a LayerNorm and adds its output back to the stream.
 
-### Figure 3: multi-head causal self-attention
+### Figure 3: multi-head attention
 
 ![Multi-head causal self-attention: one linear layer produces Q, K and V; each is split into heads; scores Q Kᵀ / √hd are masked so position i only sees positions up to i, softmaxed, used to mix the values; heads are merged and projected back to C](artifacts/attention.svg)
 
@@ -60,19 +59,19 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 4. **Mix and merge:** each position's output is a weighted average of the value vectors it can see. The heads are concatenated back to C and mixed by `c_proj`.
 5. **In code:** [gpt/model/attention.py](gpt/model/attention.py), written out by hand: about 15 lines of tensor operations, with no fused kernels.
 
-### Figure 4: the causal mask
+### Figure 4: causal masking
 
 ![The causal mask on one real attention head: the raw scores for every pair of words, then the scores for future words set to minus infinity, then the softmax, which turns those into zeros and leaves a lower-triangular matrix whose rows sum to 1](artifacts/causal_mask.svg)
 
 - **In code:** a single `masked_fill` before the softmax in [gpt/model/attention.py](gpt/model/attention.py), applied in every head of every layer.
 
-### Figure 5: input, token ids → embeddings
+### Figure 5: from token IDs to embeddings
 
 ![Input: a token id as a one-hot vector times the V × C embedding matrix gives the token embedding; in the example, "Once upon a time" becomes four token ids, and each token embedding plus its position embedding is the input to the first block](artifacts/embed_input.svg)
 
 - **In code:** `GPT.forward` in [gpt/model/gpt.py](gpt/model/gpt.py), `PositionalEmbedding` in [gpt/model/embeddings.py](gpt/model/embeddings.py).
 
-### Figure 6: output, embeddings → token ids
+### Figure 6: from embeddings to token IDs
 
 ![Output: the token embedding times the transposed embedding matrix gives logits over the vocabulary; in the example, logits and softmax give the probabilities of the next token](artifacts/embed_output.svg)
 
