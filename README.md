@@ -40,6 +40,7 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 - Token IDs → embeddings
 - N transformer blocks, each with a residual connection
 - LayerNorm → output head → logits
+- Output head: × embedding matrixᵀ (C × V), so each C-dimensional vector becomes V logits
 - The input and output share one embedding matrix
 
 ### Figure 2: single block of a transformer
