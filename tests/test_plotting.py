@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import re
 import shutil
@@ -76,6 +77,7 @@ class TestPlotting(unittest.TestCase):
             self.assertIn(expected, svg)
 
     @unittest.skipUnless(any(shutil.which(n) for n in CHROME_NAMES), "no Chrome/Chromium for PNG export")
+    @unittest.skipUnless(importlib.util.find_spec("PIL"), "Pillow not installed (optional: pip install -e .[png])")
     def test_png_export(self):
         from PIL import Image
 
