@@ -46,7 +46,7 @@
 <path d="M300,290 H428" class="a"/>
 <rect x="430" y="266" width="180" height="48" rx="8" class="blk"/>
 <text x="520" y="287" text-anchor="middle" class="b">Block 1</text>
-<text x="520" y="304" text-anchor="middle" class="s">attention + MLP  (fig. 2)</text>
+<text x="520" y="304" text-anchor="middle" class="s">attention + MLP</text>
 <path d="M520,314 V338 H314" class="a"/>
 <circle cx="300" cy="338" r="13" fill="#ffffff" stroke="#52514e" stroke-width="1.5"/>
 <path d="M293,338 H307 M300,331 V345" stroke="#52514e" stroke-width="1.8"/>
@@ -55,7 +55,7 @@
 <path d="M300,390 H428" class="a"/>
 <rect x="430" y="366" width="180" height="48" rx="8" class="blk"/>
 <text x="520" y="387" text-anchor="middle" class="b">Block 2</text>
-<text x="520" y="404" text-anchor="middle" class="s">attention + MLP  (fig. 2)</text>
+<text x="520" y="404" text-anchor="middle" class="s">attention + MLP</text>
 <path d="M520,414 V438 H314" class="a"/>
 <circle cx="300" cy="438" r="13" fill="#ffffff" stroke="#52514e" stroke-width="1.5"/>
 <path d="M293,438 H307 M300,431 V445" stroke="#52514e" stroke-width="1.8"/>
@@ -64,7 +64,7 @@
 <path d="M300,540 H428" class="a"/>
 <rect x="430" y="516" width="180" height="48" rx="8" class="blk"/>
 <text x="520" y="537" text-anchor="middle" class="b">Block N</text>
-<text x="520" y="554" text-anchor="middle" class="s">attention + MLP  (fig. 2)</text>
+<text x="520" y="554" text-anchor="middle" class="s">attention + MLP</text>
 <path d="M520,564 V588 H314" class="a"/>
 <circle cx="300" cy="588" r="13" fill="#ffffff" stroke="#52514e" stroke-width="1.5"/>
 <path d="M293,588 H307 M300,581 V595" stroke="#52514e" stroke-width="1.8"/>

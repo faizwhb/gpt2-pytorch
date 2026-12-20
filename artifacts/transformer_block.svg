@@ -43,7 +43,7 @@
 <path d="M500,175 V193" class="a"/>
 <rect x="390" y="195" width="220" height="54" rx="8" class="att"/>
 <text x="500" y="218" text-anchor="middle" class="b">Multi-head causal</text>
-<text x="500" y="237" text-anchor="middle" class="b">self-attention  (fig. 3)</text>
+<text x="500" y="237" text-anchor="middle" class="b">self-attention</text>
 <text x="622" y="218" text-anchor="start" class="s">tokens exchange</text>
 <text x="622" y="234" text-anchor="start" class="s">information</text>
 <path d="M500,249 V276 H314" class="a"/>

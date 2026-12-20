@@ -144,7 +144,7 @@ These figures look inside the trained `tiny` model from the previous section.
 
 ### Visualisation of Positional Embeddings
 
-Attention weighs tokens by how well their content matches; it has no notion of order of its own. So each position gets a position embedding, which is added to the token embedding (figure 5). The same word then enters the model differently at different positions.
+Attention weighs tokens by how well their content matches; it has no notion of order of its own. So each position gets a position embedding, which is added to the token embedding. The same word then enters the model differently at different positions.
 
 ![Cosine similarity between position vectors: before training all pairs are unrelated; after training, nearby positions are similar and distant positions opposite; the sinusoidal table, for reference, is most similar along the diagonal and stays positive](artifacts/position_similarity.svg)
 
