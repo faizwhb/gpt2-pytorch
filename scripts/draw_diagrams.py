@@ -271,13 +271,11 @@ def shifted(dy):  # draw the next part dy pixels lower
 
 
 # ---- figure 5: input
-d = SVG(1040, 700, "Input: token ids to embeddings")
+d = SVG(1040, 666, "Input: token ids to embeddings")
 d.text(40, 38, "Input: token ids → embeddings", "t", "start")
-d.text(40, 60, "wte is a V × C matrix whose row v is the vector of token v (the same matrix the output uses, figure 6);", "s", "start")
-d.text(40, 76, "wpe is a T × C matrix with one row per position.", "s", "start")
 
-d.text(40, 112, "The idea: a lookup is a one-hot vector times wte", "b", "start")
-shifted(28)  # leave room under the heading for the matrix label
+d.text(40, 80, "The idea: a lookup is a one-hot vector times the embedding matrix", "b", "start")
+shifted(-6)
 ID, Y0 = 5, 200  # index of the token's 1 in the one-hot vector; y of its row
 for k in range(14):
     x = 80 + k * CS
@@ -291,18 +289,15 @@ MX, MY = 320, Y0 - ID * CS  # wte drawn so that row ID lines up with the one-hot
 for r in range(14):
     for c in range(6):
         cell(MX + c * CS, MY + r * CS, BLUE, ROW_PATTERN[c] if r == ID else 0.12)
-d.text(MX + 42, MY - 10, "wte", "b"); d.text(MX + 42, MY + 14 * CS + 18, "(V × C)", "m")
+d.text(MX + 42, MY + 14 * CS + 18, "(V × C)", "m")
 d.text(426, Y0 + 12, "=", "b")
 for c in range(6):
     cell(448 + c * CS, Y0, BLUE, ROW_PATTERN[c])
-d.text(490, Y0 + 34, "wte[id]", "m"); d.text(490, Y0 + 50, "(1 × C)", "m")
-d.text(580, 192, "A one-hot vector times wte picks out row id,", "s", "start")
-d.text(580, 208, "so an embedding is just a lookup.", "s", "start")
-d.text(580, 230, "code: self.wte(idx) = wte[idx]", "m", "start")
+d.text(490, Y0 + 34, "(1 × C)", "m")
 d.add("</g>")
 
-d.add('<path d="M40,400 H1000" stroke="#e1e0d9" stroke-width="1"/>')
-shifted(324)
+d.add('<path d="M40,366 H1000" stroke="#e1e0d9" stroke-width="1"/>')
+shifted(290)
 d.text(40, 100, "Example from the trained tiny model", "b", "start")
 d.text(322, 100, "(each vector has C numbers; only the first 8 are drawn)", "s", "start")
 d.rect(40, 118, 180, 34, "data", 6); d.text(130, 140, "“Once upon a time”")
@@ -316,14 +311,14 @@ for t, (cx, (tk, tid)) in enumerate(zip(COLS, TOKS)):
     d.add(f'<text x="{cx}" y="140" text-anchor="middle"><tspan class="b">{escape(tk)}</tspan>'
           f'<tspan class="m" dx="6">{tid}</tspan></text>')
     d.path(f"M{cx},152 V176")
-    d.text(cx, 190, f"wte[{tid}]", "m"); strip(cx, 196, "#2a78d6", STRIP_BLUE, t * 3)
+    strip(cx, 196, "#2a78d6", STRIP_BLUE, t * 3)
     d.text(cx, 237, "+", "b")
-    d.text(cx, 256, f"wpe[{t}]", "m"); strip(cx, 262, "#1baf7a", STRIP_GREEN, t * 5)
+    strip(cx, 262, "#1baf7a", STRIP_GREEN, t * 5)
     d.text(cx, 303, "=", "b")
     strip(cx, 312, "#52514e", STRIP_GRAY, t * 2); d.text(cx, 346, f"x₀ at position {t}", "m")
-d.text(40, 202, "Token embedding", "b", "start"); d.text(40, 219, "row  id  of wte  (V × C)", "s", "start")
-d.text(40, 268, "Position embedding", "b", "start"); d.text(40, 285, "row  t  of wpe  (T × C)", "s", "start")
-d.text(40, 318, "Input to block 1", "b", "start"); d.text(40, 335, "x₀: (B, T, C)", "s", "start")
+d.text(40, 209, "Token embedding", "b", "start")
+d.text(40, 275, "Position embedding", "b", "start")
+d.text(40, 325, "Input to block 1", "b", "start")
 d.add("</g>")
 d.save("embed_input.svg")
 
@@ -797,17 +792,13 @@ def causal_mask_figure(ckpt_path: Path):
     weights = F.softmax(masked, dim=-1)
     words = [tok.decode([i]).strip() for i in ids]
 
-    CELL, LAB, GAP, Y0 = 46, 46, 92, 148
+    CELL, LAB, GAP, Y0 = 46, 46, 92, 64
     MW = LAB + n * CELL
     d = SVG(40 + 3 * MW + 2 * GAP + 10, Y0 + n * CELL + 24, "The causal mask")
-    d.text(40, 38, "The causal mask: a word can only attend to itself and the words before it", "t", "start")
-    d.text(40, 60, f"One real attention head (layer {MASK_LAYER}, head {MASK_HEAD}) of the trained model on “{MASK_TEXT}”. "
-                   "Row = the word attending (query), column = the word attended to (key).", "s", "start")
 
     def matrix(x0, title, subtitle, cell):
         y0 = Y0
-        d.text(x0 + LAB, y0 - 50, title, "b", "start")
-        d.text(x0 + LAB, y0 - 33, subtitle, "s", "start")
+        d.text(x0 + LAB, y0 - 34, title, "b", "start")
         for j, w in enumerate(words):
             d.text(x0 + LAB + j * CELL + CELL / 2, y0 - 8, w, "m")
         for i, w in enumerate(words):

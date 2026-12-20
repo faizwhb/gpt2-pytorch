@@ -72,8 +72,6 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 
 ![Input: a token id as a one-hot vector times the token-embedding matrix picks out that token's row; in the example, "Once upon a time" becomes four ids, each id selects its row of wte and each position its row of wpe, and their sum is the input to the first block](artifacts/embed_input.svg)
 
-- **The idea:** a token id is a one-hot vector of length V. Multiplied by `wte (V × C)`, it picks out row *id*, so an embedding is a lookup. The code does the lookup directly (`self.wte(idx)`).
-- **Example:** "Once upon a time" becomes four token ids. Each id selects its row of `wte`, each position *t* its row of `wpe (T × C)`, and their sum `x₀` is the input to the first block.
 - **In code:** `GPT.forward` in [gpt/model/gpt.py](gpt/model/gpt.py), `PositionalEmbedding` in [gpt/model/embeddings.py](gpt/model/embeddings.py).
 
 ### Figure 6: output, embeddings → token ids
