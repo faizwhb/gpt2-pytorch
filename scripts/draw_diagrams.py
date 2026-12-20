@@ -166,8 +166,7 @@ d.save("transformer_block.svg")
 # ---------------------------------------------------------------------------------------------------------
 # 3. Multi-head attention
 # ---------------------------------------------------------------------------------------------------------
-d = SVG(880, 990, "Multi-head causal self-attention")
-d.text(40, 38, "Multi-head causal self-attention (gpt/model/attention.py)", "t", "start")
+d = SVG(880, 968, "Multi-head causal self-attention", top=22)
 d.text(40, 60, "nh heads of size hd = C / nh, computed in parallel as one batched matmul.", "s", "start")
 SX = 712  # shape column
 d.text(SX, 108, "tensor shape", "s b", "start")
