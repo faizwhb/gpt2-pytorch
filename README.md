@@ -46,7 +46,8 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 
 - **Residual stream:** a `(B, T, C)` tensor, one C-dimensional vector per token, runs from the embeddings straight to the output.
 - **Blocks:** each block reads the stream and **adds** its update back (`x = x + Δ(x)`); it never replaces it. Block 2 therefore sees the embeddings plus block 1's update, and so on, and the output head sees the sum of everything. These additions are the residual connections. They also give gradients a direct path back to every layer, which is what makes deep stacks trainable.
-- **Output head:** after the last block, a final LayerNorm and the output head turn each vector into V scores (logits). The head's weight *is* the token-embedding matrix (weight tying).
+- **Output head:** after the last block, a final LayerNorm and the output head turn each vector into V scores (logits).
+- **Shared input and output embedding:** the model has **one** V × C matrix, `wte`, used at both ends. The input looks up a token's vector in it (row *id*). The output scores every token against it (`logits = h · wteᵀ`). In code the output layer doesn't have its own weight: `self.lm_head.weight = self.wte.weight`. This is called weight tying, and GPT-2 does it too. It saves V × C parameters: without it `tiny` would have 49.3M instead of 30.0M. It's on by default and can be turned off with `model.tie_embeddings=false`.
 - **In code:** `GPT` in [gpt/model/gpt.py](gpt/model/gpt.py). `forward` is the loop `for block in self.blocks: x = block(x)`.
 
 ### Figure 2: one transformer block

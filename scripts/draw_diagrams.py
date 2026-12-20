@@ -93,7 +93,7 @@ SX = 300  # x of the residual stream
 d.rect(210, 98, 180, 34, "data", 17); d.text(SX, 120, "token ids  (B, T)")
 d.path(f"M{SX},132 V158")
 d.rect(180, 160, 240, 54, "emb"); d.text(SX, 183, "Embeddings", "b")
-d.text(SX, 202, "token wte[id] + position wpe[t]  (fig. 4)", "s")
+d.text(SX, 202, "token wte[id] + position wpe[t]", "s")
 d.path(f"M{SX},214 V598", "res")
 d.text(SX - 10, 246, "residual stream", "s", "end"); d.text(SX - 10, 262, "(B, T, C)", "m", "end")
 
@@ -113,7 +113,7 @@ d.path(f"M{SX},598 V612")
 d.rect(210, 614, 180, 32, "ln"); d.text(SX, 635, "LayerNorm  ln_f")
 d.path(f"M{SX},646 V670")
 d.rect(170, 672, 260, 54, "out"); d.text(SX, 695, "Output head  lm_head", "b")
-d.text(SX, 714, "Linear C → V,  weight = wte  (fig. 4)", "s")
+d.text(SX, 714, "logits = h · wteᵀ  (the same wte)", "s")
 d.path(f"M{SX},726 V748")
 d.rect(215, 750, 170, 30, "data", 15); d.text(SX, 770, "logits  (B, T, V)")
 d.path(f"M{SX},780 V800")
@@ -121,7 +121,7 @@ d.text(SX, 820, "softmax → p(next token) at each position", "", "middle")
 # weight tying
 d.path("M180,187 H60 V699 H168", "at")
 d.add('<text x="48" y="443" text-anchor="middle" class="tie" transform="rotate(-90 48 443)">'
-      'same V × C matrix in and out (weight tying)</text>')
+      'shared: one V × C matrix wte, used at the input and the output</text>')
 d.text(40, 856, "Each block reads the stream and adds its update Δ back; the stream is never overwritten, so every block", "s", "start")
 d.text(40, 872, "(and the output head) sees the embeddings plus the sum of all earlier updates. Figure 2 shows what Δ is.", "s", "start")
 d.save("architecture_overview.svg")
@@ -294,8 +294,8 @@ d.text(560, 640, "…then append it and run the model again for the next token."
 
 # weight tying
 d.path("M368,438 V204 H400", "at")
-d.add('<text x="384" y="335" text-anchor="middle" class="tie" transform="rotate(-90 384 335)">same matrix (tied)</text>')
-d.text(40, 580, "lm_head reuses the token-embedding table:", "s", "start")
+d.add('<text x="384" y="335" text-anchor="middle" class="tie" transform="rotate(-90 384 335)">shared: same wte</text>')
+d.text(40, 580, "Input and output share one matrix, wte:", "s", "start")
 d.text(40, 596, "a token's input vector is also the direction", "s", "start")
 d.text(40, 612, "the model scores it with at the output.", "s", "start")
 d.save("input_output.svg")

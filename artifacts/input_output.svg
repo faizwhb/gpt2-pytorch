@@ -213,8 +213,8 @@
 <text x="780" y="598" text-anchor="middle" class="s">greedy = most likely, or sample  →  decode: “Once upon a time,”</text>
 <text x="560" y="640" text-anchor="start" class="s">…then append it and run the model again for the next token.</text>
 <path d="M368,438 V204 H400" class="at"/>
-<text x="384" y="335" text-anchor="middle" class="tie" transform="rotate(-90 384 335)">same matrix (tied)</text>
-<text x="40" y="580" text-anchor="start" class="s">lm_head reuses the token-embedding table:</text>
+<text x="384" y="335" text-anchor="middle" class="tie" transform="rotate(-90 384 335)">shared: same wte</text>
+<text x="40" y="580" text-anchor="start" class="s">Input and output share one matrix, wte:</text>
 <text x="40" y="596" text-anchor="start" class="s">a token&#x27;s input vector is also the direction</text>
 <text x="40" y="612" text-anchor="start" class="s">the model scores it with at the output.</text>
 </svg>
