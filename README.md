@@ -98,11 +98,11 @@ Attention weighs tokens by how well their content matches; it has no notion of o
 
 ### Figure 7: how far back each layer attends
 
-![For each layer, the share of the predicting token's attention that falls on its most recent k tokens: layer 2 reaches 90% within 13 tokens, layers 5 and 6 need about 100, and layer 1 does not reach 90% within 128](artifacts/attention_by_layer.svg)
+![One histogram per layer of how many tokens back each prediction needs to cover 90% of its attention: layer 2 is a narrow spike around 12 tokens, layers 3 and 4 wider, layers 5 and 6 spread from about 26 to 140 tokens, and layer 1 sits near the far end](artifacts/attention_by_layer.svg)
 
-- **What's measured:** on validation text, every token that predicts the next one (t − 1 → t), and how much of its attention falls on its most recent *k* tokens, averaged over heads. Where a curve reaches 100%, nothing further back gets attention.
-- **Sliding window:** layer 2 puts 90% of its attention on the last 13 tokens.
-- **Far back:** layers 5 and 6 need about 100 tokens for 90%, and layer 1 still puts 14% of its attention more than 128 tokens back.
+- **What's measured:** on validation text, for every token that predicts the next one (t − 1 → t), how many tokens back cover 90% of its attention, averaged over heads. That's its reach, and each layer gets one histogram of it over 8,192 predictions. The context length is T = 256, and each of these predictions has 128–255 tokens before it.
+- **Sliding window:** layer 2's reach is nearly fixed. Its median is 12 tokens, only 7% of the tokens it could see, and 80% of predictions fall within 9–18.
+- **As far as needed:** layers 5 and 6 reach anywhere from about 26 to 140 tokens (median about 85, 45% of their context), depending on the text. Layer 1 always spreads over most of the context (median 150 tokens, 78%).
 
 ### Figure 8: which words matter for the next word
 
