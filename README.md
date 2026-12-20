@@ -57,7 +57,6 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 2. **Scores:** each head compares every query with every key (`Q Kᵀ / √hd`, a `T × T` matrix per head). Dividing by `√hd` keeps the scores in a range where softmax still spreads attention over several tokens.
 3. **Causal mask:** it sets scores for *future* positions to −∞, so after the softmax they get weight 0. This is what makes it a language model: position *i* can't peek at token *i+1*.
 4. **Mix and merge:** each position's output is a weighted average of the value vectors it can see. The heads are concatenated back to C and mixed by `c_proj`.
-5. **In code:** [gpt/model/attention.py](gpt/model/attention.py), written out by hand: about 15 lines of tensor operations, with no fused kernels.
 
 ### Figure 4: causal masking
 
@@ -65,7 +64,6 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 
 - **Why it's needed:** the raw scores (1) include every pair of words, future ones too. Here "saw" gives its highest score to "dog", which comes after it.
 - **What it does:** the mask sets every future score to −∞ (2), so after the softmax its weight is 0 (3). Each row then attends only to the current and earlier words, giving a lower-triangular matrix.
-- **In code:** a single `masked_fill` before the softmax in [gpt/model/attention.py](gpt/model/attention.py), applied in every head of every layer.
 
 ### Figure 5: from token IDs to embeddings
 
@@ -73,7 +71,6 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 
 - **The idea:** a token ID is a one-hot vector of length V. Multiplied by the V × C embedding matrix, it gives that token's embedding.
 - **Example:** "Once upon a time" becomes four token IDs. Each token embedding plus the position embedding for its position is the input to block 1.
-- **In code:** `GPT.forward` in [gpt/model/gpt.py](gpt/model/gpt.py), `PositionalEmbedding` in [gpt/model/embeddings.py](gpt/model/embeddings.py).
 
 ### Figure 6: from embeddings to token IDs
 
@@ -81,7 +78,6 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 
 - **The idea:** the token embedding (1 × C) times the transposed embedding matrix (C × V) gives V logits, one per token in the vocabulary. It's the same matrix as at the input.
 - **Example:** logits + softmax give the probability of each possible next token, here after "Once upon a time".
-- **In code:** `GPT.forward` and `GPT.generate` in [gpt/model/gpt.py](gpt/model/gpt.py).
 
 ---
 
@@ -154,7 +150,6 @@ Attention weighs tokens by how well their content matches; it has no notion of o
 - **Before training (left):** the position embeddings are random, so every pair of positions is unrelated, with similarity ≈ 0.
 - **After training (middle):** neighboring positions are similar (cosine similarity 0.81 at distance 1, 0.46 at 50) and distant ones opposite (−0.32 at 200). The model learned that positions are ordered without ever being told.
 - **Two options** (`model.pos_emb`): `learned`, a trainable T × C table (the default, as in GPT-2), or `sinusoidal`, a fixed formula with no parameters (right, for reference).
-- **In code:** `PositionalEmbedding` in [gpt/model/embeddings.py](gpt/model/embeddings.py).
 
 ### Figure 8: how far back each layer attends
 
