@@ -198,30 +198,18 @@ free-running:   matched the ground truth for 2 tokens before diverging | 7% of p
 
 ### Parity check: same weights, same outputs
 
-This check tests the *code*, not a training run; no training is involved. `python scripts/check_hf_parity.py` loads OpenAI's published GPT-2 (124M) weights into two implementations, this project's `GPT` class and Hugging Face's `GPT2LMHeadModel`, and feeds both the same text:
-
-| Check | Result |
-|---|---|
-| Parameters | 124,439,808 in both |
-| Max \|logit difference\| (3 texts: story, facts, code) | 6.1e-5 to 1.7e-4, i.e. float32 rounding (tolerance 1e-3) |
-| Top-1 prediction agreement | 100% of positions |
-| Loss on each text | identical to 4 decimals (e.g. 2.6726 vs 2.6726) |
-| Greedy generation, 30 tokens | identical |
-
-Same weights and same input giving the same outputs means the hand-written model computes exactly what GPT-2 computes: the same embeddings, attention, MLP, LayerNorm placement and weight tying.
-
-The converter is [gpt/model/pretrained.py](gpt/model/pretrained.py). Apart from renaming parameters, its one real job is a transpose: Hugging Face stores the attention and MLP matrices as `Conv1D` with shape `(in, out)`, while `nn.Linear` uses `(out, in)`. [tests/test_pretrained.py](tests/test_pretrained.py) runs the same comparison on a small random model, so it works without downloading anything.
+This tests the code, not training. `scripts/check_hf_parity.py` loads OpenAI's published GPT-2 (124M) weights into both this project's `GPT` class and Hugging Face's `GPT2LMHeadModel`, and gives both the same text. They have the same number of parameters (124,439,808), their outputs agree to within 0.0002 (float32 rounding), and they produce the same top prediction at every position, the same loss and the same generated text. So the hand-written model computes exactly what GPT-2 computes. The conversion is in [gpt/model/pretrained.py](gpt/model/pretrained.py).
 
 ### `tiny` vs. OpenAI's GPT-2 on TinyStories
 
-Both models scored on the same TinyStories validation windows (50 batches × 32 × 256 tokens):
+OpenAI's GPT-2 was trained on **WebText**, about 40 GB of web pages, and **never saw TinyStories**. `tiny` was trained only on TinyStories. Both are scored on the same TinyStories validation text:
 
-| Model | Params | Trained on | Val loss | Val perplexity | Bits/byte | Next-token accuracy |
-|---|---|---|---|---|---|---|
-| `tiny` (this project) | 30M | TinyStories only (328M tokens) | **1.352** | **3.87** | **0.482** | **64.5%** |
-| GPT-2 (OpenAI) | 124M | WebText, ~40 GB of web pages; no TinyStories | 2.618 | 13.70 | 0.934 | 43.7% |
+| Model | Params | Trained on | Val loss | Next-token accuracy |
+|---|---|---|---|---|
+| `tiny` (this project) | 30M | TinyStories | **1.352** | **64.5%** |
+| GPT-2 (OpenAI) | 124M | WebText | 2.618 | 43.7% |
 
-This is **not** a same-data comparison: each model was trained on different text. The 4× smaller `tiny` model wins because it specialized in children's stories. GPT-2 knows far more about the world and would easily win on ordinary web text. A same-data comparison, training the 124M `gpt2` config on TinyStories, is in the [next steps](#next-steps).
+The 4× smaller model wins because it specialized in children's stories; on ordinary web text GPT-2 would win easily.
 
 ### The same story through both models
 
