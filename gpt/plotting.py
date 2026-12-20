@@ -85,16 +85,9 @@ def write_curves_svg(run_dir: Path, out_path: Path) -> Path:
     LX, LY, LW, LH = 70, TOP, PW, PH
     lo, hi = 1.2, 12.0
     y_loss = lambda v: LY + (math.log(hi) - math.log(v)) / (math.log(hi) - math.log(lo)) * LH
-    panel(LX, LY, LW, LH, "Loss (log scale)", [1.5, 2, 3, 5, 10], y_loss, lambda v: f"{v:g}")
+    panel(LX, LY, LW, LH, "Loss: cross-entropy, nats per token (log scale)", [1.5, 2, 3, 5, 10], y_loss, lambda v: f"{v:g}")
     line(LX, LW, [r["val_loss"] for r in rows], y_loss, BLUE, width=3)
     line(LX, LW, [r["train_loss"] for r in rows], y_loss, ORANGE, "5 4", width=1.6)  # on top: it overlaps val
-    first, last = rows[0], rows[-1]
-    add(f'<circle cx="{LX}" cy="{y_loss(first["val_loss"]):.1f}" r="4" fill="{BLUE}" stroke="#ffffff" stroke-width="2"/>')
-    text(LX + 12, y_loss(first["val_loss"]) + 4, f"{first['val_loss']:.1f}: uniform guess over V tokens", 11, color=INK)
-    ex = LX + LW
-    add(f'<circle cx="{ex}" cy="{y_loss(last["val_loss"]):.1f}" r="4" fill="{BLUE}" stroke="#ffffff" stroke-width="2"/>')
-    text(ex, y_loss(last["val_loss"]) - 30, f"{last['val_loss']:.3f}", 13, "end", INK, "600")
-    text(ex, y_loss(last["val_loss"]) - 14, "train ≈ val: no overfitting", 11, "end")
     # legend
     add(f'<path d="M{LX + 150},{LY + 40} H{LX + 174}" stroke="{BLUE}" stroke-width="3"/>')
     text(LX + 180, LY + 44, "validation", 12, color=INK)
@@ -106,8 +99,6 @@ def write_curves_svg(run_dir: Path, out_path: Path) -> Path:
     y_acc = lambda v: AY + (1 - v / 0.7) * AH
     panel(AX, AY, AW, AH, "Next-token accuracy (validation)", [0, 0.2, 0.4, 0.6], y_acc, lambda v: f"{v:.0%}")
     line(AX, AW, [r["val_acc"] for r in rows], y_acc, BLUE)
-    add(f'<circle cx="{AX + AW}" cy="{y_acc(last["val_acc"]):.1f}" r="4" fill="{BLUE}" stroke="#ffffff" stroke-width="2"/>')
-    text(AX + AW, y_acc(last["val_acc"]) + 20, f"{last['val_acc']:.0%}", 13, "end", INK, "600")
 
     # learning rate
     RX, RY, RW, RH = AX + PW + GAP, TOP, PW, PH
@@ -117,7 +108,6 @@ def write_curves_svg(run_dir: Path, out_path: Path) -> Path:
     line(RX, RW, [r["lr"] for r in rows], y_lr, MUTED)
     text(RX + 14, y_lr(lr_max * 0.3), "warmup (500 steps)", 11)
     text(RX + RW * 0.55, y_lr(lr_max * 0.6) - 8, "cosine decay", 11)
-    text(RX + RW, y_lr(last["lr"]) - 8, f"{last['lr']:.0e}".replace("e-0", "e-"), 11, "end")
 
     W, H = RX + PW + 30, TOP + PH + 52
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '

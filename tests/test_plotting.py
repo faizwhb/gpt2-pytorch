@@ -66,13 +66,13 @@ class TestPlotting(unittest.TestCase):
 
 
     def test_curves_svg(self):
-        """The README figure: valid SVG with the loss, accuracy and learning-rate panels and the final values."""
+        """The README figure: valid SVG with the loss (with its unit), accuracy and learning-rate panels."""
         import xml.dom.minidom
 
         write_log(self.out / "tiny", ROWS)
         svg = write_curves_svg(self.out / "tiny", self.out / "img" / "curves.svg").read_text()
         xml.dom.minidom.parseString(svg)
-        for expected in ("Loss (log scale)", "Next-token accuracy", "Learning rate", "3.200", "37%"):
+        for expected in ("nats per token", "Next-token accuracy", "Learning rate", "validation", "training"):
             self.assertIn(expected, svg)
 
     @unittest.skipUnless(any(shutil.which(n) for n in CHROME_NAMES), "no Chrome/Chromium for PNG export")

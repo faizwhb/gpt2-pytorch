@@ -150,12 +150,12 @@ The narrow, simple domain lets a small model learn to write coherent text quickl
 
 ### Results
 
-![Training curves of the tiny run: validation and training loss falling from 10.9 to 1.355 and overlapping, next-token accuracy rising to 64%, and the learning rate warming up over 500 steps and then decaying along a cosine to 1e-4](artifacts/training_curves_tiny.svg)
+![Training curves of the tiny run: validation and training loss going down and overlapping, next-token accuracy going up, and the learning rate warming up and then decaying along a cosine](artifacts/training_curves_tiny.svg)
 
-- **Loss:** it falls from 10.9, a uniform guess over all V tokens, to 1.355. Most of the drop happens in the first ~25M tokens.
+- **Loss** (cross-entropy, in nats per token) goes down steadily, fastest in the first ~25M tokens.
 - **No overfitting:** the training and validation curves lie on top of each other, as expected when no token is seen more than about once.
-- **Accuracy:** the model's top guess is the correct next token 64% of the time on validation text.
-- **Learning rate:** 500 warmup steps up to 1e-3, then a cosine decay to 1e-4 by the end of training.
+- **Accuracy** of the top guess rises along with it.
+- **Learning rate:** a short warmup, then a cosine decay over the rest of training.
 
 A sample from the final checkpoint (prompt "Once upon a time"):
 
