@@ -15,13 +15,6 @@ The goal is to understand how a GPT-style language model works by building every
 - **Hugging Face only around the edges.** `datasets` and `huggingface_hub` download and tokenize the data, and the GPT-2 tokenizer turns text into ids. Hugging Face's GPT-2 also serves as a reference implementation to check against; it's never used for training.
 - **Vanilla GPT-2 by default, configurable on purpose.** Learned absolute position embeddings, multi-head attention, GELU MLP, pre-LayerNorm and tied embeddings. Depth, width, heads, MLP size, activation, positional embedding and the optimizer can all be changed from a config file, for experiments.
 
-**Results so far:**
-- **The architecture is exactly GPT-2.** OpenAI's GPT-2 weights load into this model and reproduce Hugging Face's outputs to within float32 rounding ([details](#comparison-with-the-hugging-face-implementation)).
-- **A 30M-parameter model trained from scratch writes coherent children's stories.** After 2 hours on a laptop GPU it reaches a val loss of 1.355, a perplexity of 3.88, and 64% next-token accuracy on TinyStories ([details](#training-on-tinystories)).
-- **Tools to look inside the model.** A walk through a real story compares the model's guesses with the true next tokens. A simulation shows where the model's own continuation drifts from the ground truth.
-
-Design decisions and progress against the original plan are recorded in [PLAN.md](PLAN.md).
-
 ---
 
 ## Architecture
