@@ -217,24 +217,28 @@ gpt2-pytorch/
 │   │   └── trainer.py          # the training loop: train(cfg)
 │   ├── metrics.py              # perplexity, bits/token, bits/byte, accuracy, evaluate()
 │   ├── inference.py            # GPTInference: generate, teacher_forced, simulate
-│   └── plotting.py             # training curves → self-contained HTML report
+│   └── plotting.py             # training curves: HTML report, README figure
 ├── scripts/                    # command-line entry points (thin wrappers around gpt/)
 ├── configs/                    # one YAML file per experiment: tiny.yaml (every option, commented), gpt2.yaml
 ├── tests/                      # unittest suite, CPU only
 ├── artifacts/                  # generated images kept in the repo: training curves, architecture diagrams
 ├── data/tinystories/           # generated, not in git: train.bin, val.bin
-└── out/                        # generated, not in git: <run>/ckpt.pt, log.csv, config.yaml
+├── out/                        # generated, not in git: <run>/ckpt.pt, log.csv, config.yaml
+├── pyproject.toml              # package definition: pip install -e .
+└── requirements.txt            # exact versions the project was tested with
 ```
 
 ### Setup
 
-Create a Python 3.12 environment and install the pinned packages:
+Create an environment and install the project (Python 3.10 or newer; tested with 3.12):
 
 ```bash
 python -m venv .venv              # create the environment
 source .venv/bin/activate         # activate it
-pip install -r requirements.txt   # install the packages (pick the torch build for your CUDA version)
+pip install -e .                  # install the gpt package and its dependencies
 ```
+
+`pip install -e .` is an editable install: the package points at this repo, so code changes apply immediately and configs like `configs/tiny.yaml` are found by name. To reproduce the exact tested versions, first run `pip install -r requirements.txt`. For torch, pick the build that matches your CUDA version.
 
 ### How the pieces connect
 
@@ -318,17 +322,21 @@ train:
 
 ### Library
 
-The `gpt` package can be used from your own code (with the repo root on your Python path):
+After `pip install -e .`, import the `gpt` package from your own code:
 
 | Module | Main contents |
 |---|---|
-| [gpt/config.py](gpt/config.py) | `Config` (`model` / `optim` / `train`), `OptimConfig`, `TrainConfig`, `load_config(name_or_path, overrides)`, `save_config` |
-| [gpt/model/](gpt/model/) | `GPTConfig`; `GPT` with `forward(idx) -> logits` of shape `(B, T, V)`, `generate(idx, max_new_tokens, temperature, top_k, eos_id)` and `num_params()`; building blocks `Block`, `CausalSelfAttention`, `MLP`, `PositionalEmbedding`; `pretrained.load_hf_gpt2(name)` |
-| [gpt/data/](gpt/data/) | `load_tokenizer()`, `token_byte_lengths(tokenizer)`; `prepare_tinystories(out_dir, num_proc)`; `TokenLoader(bin_path, batch_size, seq_len, device).get_batch() -> (x, y)`; `random_story(bin_path, eos_id, max_tokens, seed)` |
-| [gpt/training/](gpt/training/) | `train(cfg)` and `TrainingError`; `lm_loss(logits, targets)`; `build_optimizer(model, optim_cfg)`, `get_lr(step, optim_cfg, max_steps)`; `save_checkpoint`, `load_checkpoint`, `model_from_checkpoint` |
-| [gpt/metrics.py](gpt/metrics.py) | `evaluate(model, loader, num_batches, autocast_ctx, token_bytes)` returns `loss`, `ppl`, `bits_per_token`, `bits_per_byte` and `acc`; also `perplexity`, `bits_per_token`, `token_accuracy` |
-| [gpt/inference.py](gpt/inference.py) | `GPTInference.from_checkpoint(path_or_"hf:gpt2", device)` with `generate(prompt)`, `next_token_probs(ids)`, `teacher_forced(ids, top_k)`, `simulate(ids, prompt_len, max_steps, temperature, top_k)`, `encode` / `decode` |
-| [gpt/plotting.py](gpt/plotting.py) | `write_report(run_dirs, out_path)`, `write_png(html_path, png_path)`, `find_runs(out_root)`, `read_log(path)` |
+| `gpt.config` | `Config` (`model` / `optim` / `train`), `OptimConfig`, `TrainConfig`, `load_config(name_or_path, overrides)`, `save_config` |
+| `gpt.model` | `GPTConfig`; `GPT` with `forward(idx) -> logits` of shape `(B, T, V)`, `generate(idx, max_new_tokens, temperature, top_k, eos_id)` and `num_params()`; `Block` |
+| `gpt.model.attention`, `.mlp`, `.embeddings` | the building blocks `CausalSelfAttention`, `MLP`, `PositionalEmbedding` |
+| `gpt.model.pretrained` | `load_hf_gpt2(name)`: OpenAI's GPT-2 weights in this project's `GPT` class |
+| `gpt.data` | `load_tokenizer()`, `TokenLoader(bin_path, batch_size, seq_len, device).get_batch() -> (x, y)`, `random_story(bin_path, eos_id, max_tokens, seed)` |
+| `gpt.data.tokenizer`, `gpt.data.prepare` | `token_byte_lengths(tokenizer)`; `prepare_tinystories(out_dir, num_proc)` |
+| `gpt.training.trainer` | `train(cfg)` and `TrainingError` |
+| `gpt.training.loss`, `.optim`, `.checkpoint` | `lm_loss(logits, targets)`; `build_optimizer(model, optim_cfg)`, `get_lr(step, optim_cfg, max_steps)`; `save_checkpoint`, `load_checkpoint`, `model_from_checkpoint` |
+| `gpt.metrics` | `evaluate(model, loader, num_batches, autocast_ctx, token_bytes)` returns `loss`, `ppl`, `bits_per_token`, `bits_per_byte` and `acc`; also `perplexity`, `bits_per_token`, `token_accuracy` |
+| `gpt.inference` | `GPTInference.from_checkpoint(path_or_"hf:gpt2", device)` with `generate(prompt)`, `next_token_probs(ids)`, `teacher_forced(ids, top_k)`, `simulate(ids, prompt_len, max_steps, temperature, top_k)`, `encode` / `decode` |
+| `gpt.plotting` | `write_report(run_dirs, out_path)`, `write_curves_svg(run_dir, out_path)`, `write_png(html_path, png_path)`, `find_runs(out_root)`, `read_log(path)` |
 
 ```python
 from gpt.config import load_config
