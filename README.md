@@ -331,37 +331,10 @@ train:
 | [scripts/inference.py](scripts/inference.py) | Generates text from a checkpoint (`--mode generate`), or walks through a story comparing guesses with the real next words (`--mode walk`) |
 | [scripts/simulate.py](scripts/simulate.py) | Runs the teacher-forced and free-running walks on a story |
 
-### Library
+### Reading Order
 
-After `pip install -e .`, import the `gpt` package from your own code:
-
-| Module | Main contents |
-|---|---|
-| `gpt.config` | `Config` (`model` / `optim` / `train`), `OptimConfig`, `TrainConfig`, `load_config(name_or_path, overrides)`, `save_config` |
-| `gpt.model` | `GPTConfig`; `GPT` with `forward(idx) -> logits` of shape `(B, T, V)`, `generate(idx, max_new_tokens, temperature, top_k, eos_id)` and `num_params()`; `Block` |
-| `gpt.model.attention`, `.mlp`, `.embeddings` | the building blocks `CausalSelfAttention`, `MLP`, `PositionalEmbedding` |
-| `gpt.model.pretrained` | `load_hf_gpt2(name)`: OpenAI's GPT-2 weights in this project's `GPT` class |
-| `gpt.data` | `load_tokenizer()`, `TokenLoader(bin_path, batch_size, seq_len, device).get_batch() -> (x, y)`, `random_story(bin_path, eos_id, max_tokens, seed)` |
-| `gpt.data.tokenizer`, `gpt.data.prepare` | `token_byte_lengths(tokenizer)`; `prepare_tinystories(out_dir, num_proc)` |
-| `gpt.training.trainer` | `train(cfg)` and `TrainingError` |
-| `gpt.training.loss`, `.optim`, `.checkpoint` | `lm_loss(logits, targets)`; `build_optimizer(model, optim_cfg)`, `get_lr(step, optim_cfg, max_steps)`; `save_checkpoint`, `load_checkpoint`, `model_from_checkpoint` |
-| `gpt.metrics` | `evaluate(model, loader, num_batches, autocast_ctx, token_bytes)` returns `loss`, `ppl`, `bits_per_token`, `bits_per_byte` and `acc`; also `perplexity`, `bits_per_token`, `token_accuracy` |
-| `gpt.inference` | `GPTInference.from_checkpoint(path_or_"hf:gpt2", device)` with `generate(prompt)`, `next_token_probs(ids)`, `teacher_forced(ids, top_k)`, `simulate(ids, prompt_len, max_steps, temperature, top_k)`, `encode` / `decode` |
-| `gpt.plotting` | `write_report(run_dirs, out_path)`, `write_curves_svg(run_dir, out_path)`, `write_png(html_path, png_path)`, `find_runs(out_root)`, `read_log(path)` |
-
-```python
-from gpt.config import load_config
-from gpt.inference import GPTInference
-from gpt.model import GPT
-from gpt.model.pretrained import load_hf_gpt2
-
-cfg = load_config("tiny", ["model.n_layer=8", "model.pos_emb=sinusoidal"])  # a config with overrides
-print(GPT(cfg.model).num_params())
-
-gpt2 = load_hf_gpt2("gpt2")  # OpenAI's GPT-2 weights in this project's GPT class
-
-inf = GPTInference.from_checkpoint("out/tiny/ckpt.pt", device="cpu")  # or "hf:gpt2"
-print(inf.generate("Once upon a time", max_new_tokens=100))
-preds, summary = inf.teacher_forced(inf.encode("Once upon a time, there was a little dog."), top_k=3)
-steps, summary = inf.simulate(inf.encode("Once upon a time, there was a little dog named Max."), prompt_len=5, max_steps=10)
-```
+1. [gpt/model/embeddings.py](gpt/model/embeddings.py), [attention.py](gpt/model/attention.py), [mlp.py](gpt/model/mlp.py): the building blocks
+2. [gpt/model/gpt.py](gpt/model/gpt.py): the block and the full model
+3. [gpt/data/loader.py](gpt/data/loader.py): training batches
+4. [gpt/training/loss.py](gpt/training/loss.py), [optim.py](gpt/training/optim.py), [trainer.py](gpt/training/trainer.py): the training loop
+5. [gpt/inference.py](gpt/inference.py): generating text
