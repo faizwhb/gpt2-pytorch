@@ -4,7 +4,7 @@
     artifacts/transformer_block.svg       one block: ln_1 -> attention -> add, ln_2 -> MLP -> add
     artifacts/attention.svg               multi-head causal self-attention, step by step with tensor shapes
     artifacts/embedding_matrix.svg        token ids -> vectors (one-hot x wte) and back (h x wte^T), one shared matrix
-    artifacts/position_similarity.svg     how similar position vectors are: learned (from --ckpt) vs. sinusoidal
+    artifacts/position_similarity.svg     how similar position vectors are: before vs. after training (--ckpt), sinusoidal for reference
     artifacts/attention_by_layer.svg      how far back each layer attends: distribution of per-prediction reach (--ckpt, data/)
     artifacts/word_importance.svg         which earlier words the next-word prediction depends on, by occlusion (--ckpt)
     artifacts/input_output.svg            token ids -> embeddings, and hidden state -> logits -> next token
@@ -423,29 +423,43 @@ def position_similarity_figure(ckpt_path: Path):
         Image.fromarray(rgb.clip(0, 255).astype(np.uint8)).save(buf, format="PNG", optimize=True)
         return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
-    d = SVG(760, 440, "Similarity between position vectors")
+    from gpt.model.config import GPTConfig
+    from gpt.model.embeddings import PositionalEmbedding
+
+    torch.manual_seed(0)  # a freshly initialized table, as at the start of training
+    initial = PositionalEmbedding(GPTConfig(seq_len=T, n_embd=C)).weight.detach()
+    panels = [("before training (random)", cosine(initial)),
+              ("after training (learned)", cosine(learned)),
+              ("sinusoidal (reference)", cosine(sinusoidal_table(T, C)))]
+
+    SIZE, GAP, X0 = 200, 52, 70
+    d = SVG(X0 + 3 * SIZE + 2 * GAP + 80, 420, "Similarity between position vectors")
     d.text(40, 38, "Position embeddings: how similar is position i to position j?", "t", "start")
-    d.text(40, 60, "Cosine similarity of wpe[i] and wpe[j], for i, j = 0 … T−1.", "s", "start")
-    SIZE = 256
-    for x0, title, sim in ((70, "learned (the trained tiny model)", cosine(learned)),
-                           (410, "sinusoidal (fixed formula)", cosine(sinusoidal_table(T, C)))):
-        d.text(x0 + SIZE / 2, 96, title, "b")
-        d.add(f'<image x="{x0}" y="108" width="{SIZE}" height="{SIZE}" href="{heatmap_uri(sim)}" '
+    d.text(40, 60, "Cosine similarity of wpe[i] and wpe[j], for i, j = 0 … T−1, before and after training.", "s", "start")
+    for p, (title, sim) in enumerate(panels):
+        x0, y0 = X0 + p * (SIZE + GAP), 104
+        d.text(x0 + SIZE / 2, y0 - 12, title, "b")
+        d.add(f'<image x="{x0}" y="{y0}" width="{SIZE}" height="{SIZE}" href="{heatmap_uri(sim)}" '
               'style="image-rendering:pixelated"/>')
-        d.add(f'<rect x="{x0}" y="108" width="{SIZE}" height="{SIZE}" fill="none" stroke="#c3c2b7"/>')
-        d.text(x0 - 6, 120, "0", "m", "end"); d.text(x0 - 6, 108 + SIZE, "T−1", "m", "end")
-        d.text(x0 - 24, 108 + SIZE / 2 + 4, "i", "mb", "end")
-        d.text(x0, 108 + SIZE + 16, "0", "m", "start"); d.text(x0 + SIZE, 108 + SIZE + 16, "T−1", "m", "end")
-        d.text(x0 + SIZE / 2, 108 + SIZE + 18, "j", "mb")
+        d.add(f'<rect x="{x0}" y="{y0}" width="{SIZE}" height="{SIZE}" fill="none" stroke="#c3c2b7"/>')
+        d.text(x0 - 6, y0 + 12, "0", "m", "end"); d.text(x0 - 6, y0 + SIZE, "T−1", "m", "end")
+        d.text(x0 - 10, y0 + SIZE / 2 + 4, "i", "mb", "end")
+        d.text(x0, y0 + SIZE + 16, "0", "m", "start"); d.text(x0 + SIZE, y0 + SIZE + 16, "T−1", "m", "end")
+        d.text(x0 + SIZE / 2, y0 + SIZE + 18, "j", "mb")
+        at = lambda k: float(np.diagonal(sim, k).mean())
+        d.text(x0, y0 + SIZE + 40, "average similarity at distance", "s", "start")
+        fmt = lambda v: "0.00" if abs(v) < 0.005 else f"{v:+.2f}"
+        d.text(x0, y0 + SIZE + 56, f"1: {fmt(at(1))} · 50: {fmt(at(50))} · 200: {fmt(at(200))}", "m", "start")
     # color bar
+    cx = X0 + 3 * SIZE + 2 * GAP + 18
     d.add('<defs><linearGradient id="cbar" x1="0" y1="0" x2="0" y2="1">'
           '<stop offset="0" stop-color="#104281"/><stop offset="0.5" stop-color="#f0efec"/>'
           '<stop offset="1" stop-color="#d03b3b"/></linearGradient></defs>')
-    d.add(f'<rect x="700" y="108" width="14" height="{SIZE}" fill="url(#cbar)" stroke="#c3c2b7"/>')
+    d.add(f'<rect x="{cx}" y="104" width="14" height="{SIZE}" fill="url(#cbar)" stroke="#c3c2b7"/>')
     for frac, label in ((0, "1"), (0.5, "0"), (1, "−1")):
-        d.text(720, 108 + frac * SIZE + 4, label, "m", "start")
-    d.text(40, 412, "Blue: similar · gray: unrelated · red: opposite. The learned table started as random noise; after training,", "s", "start")
-    d.text(40, 428, "neighboring positions are similar and distant ones opposite, so the model learned that positions are ordered.", "s", "start")
+        d.text(cx + 20, 104 + frac * SIZE + 4, label, "m", "start")
+    d.text(40, 392, "Blue: similar · gray: unrelated · red: opposite. Before training all positions are unrelated; after training, neighboring", "s", "start")
+    d.text(40, 408, "positions are similar and distant ones opposite, so the model learned that positions are ordered.", "s", "start")
     d.save("position_similarity.svg")
 
 

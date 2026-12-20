@@ -90,10 +90,11 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 
 Attention weighs tokens by how well their content matches; it has no notion of order of its own. So each position *t* gets a vector `wpe[t]`, added to the token's vector: `x = wte[id] + wpe[t]`. The same word then enters the model differently at different positions.
 
-![Cosine similarity between position vectors: in the trained learned table, nearby positions are similar and distant positions opposite; in the sinusoidal table, similarity is highest along the diagonal and stays positive](artifacts/position_similarity.svg)
+![Cosine similarity between position vectors: before training all pairs are unrelated; after training, nearby positions are similar and distant positions opposite; the sinusoidal table, for reference, is most similar along the diagonal and stays positive](artifacts/position_similarity.svg)
 
-- **Order is learned:** `wpe` starts as random noise. After training, neighboring positions are similar (cosine similarity 0.81 at distance 1, 0.46 at 50) and distant ones opposite (−0.32 at 200), even though the model was never told that positions are ordered.
-- **Two options** (`model.pos_emb`): `learned`, a trainable T × C table (the default, as in GPT-2), or `sinusoidal`, a fixed formula with no parameters (right).
+- **Before training (left):** `wpe` is random, so every pair of positions is unrelated, with similarity ≈ 0.
+- **After training (middle):** neighboring positions are similar (cosine similarity 0.81 at distance 1, 0.46 at 50) and distant ones opposite (−0.32 at 200). The model learned that positions are ordered without ever being told.
+- **Two options** (`model.pos_emb`): `learned`, a trainable T × C table (the default, as in GPT-2), or `sinusoidal`, a fixed formula with no parameters (right, for reference).
 - **In code:** `PositionalEmbedding` in [gpt/model/embeddings.py](gpt/model/embeddings.py).
 
 ### Figure 7: how far back each layer attends
