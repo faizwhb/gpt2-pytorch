@@ -333,8 +333,8 @@ train:
 
 ### Reading Order
 
-1. [gpt/model/embeddings.py](gpt/model/embeddings.py), [attention.py](gpt/model/attention.py), [mlp.py](gpt/model/mlp.py): the building blocks
-2. [gpt/model/gpt.py](gpt/model/gpt.py): the block and the full model
-3. [gpt/data/loader.py](gpt/data/loader.py): training batches
-4. [gpt/training/loss.py](gpt/training/loss.py), [optim.py](gpt/training/optim.py), [trainer.py](gpt/training/trainer.py): the training loop
-5. [gpt/inference.py](gpt/inference.py): generating text
+1. [gpt/model/embeddings.py](gpt/model/embeddings.py), [attention.py](gpt/model/attention.py), [mlp.py](gpt/model/mlp.py): the building blocks. Position embeddings (learned or sinusoidal), causal multi-head attention, and the C → 4C → C MLP.
+2. [gpt/model/gpt.py](gpt/model/gpt.py): `Block` puts attention and the MLP together with LayerNorms and residuals; `GPT` stacks the blocks between the embeddings and the output head, and `generate` samples text one token at a time.
+3. [gpt/data/loader.py](gpt/data/loader.py): cuts random windows of T + 1 tokens from the `.bin` file; the input is the first T tokens, the target the same tokens shifted by one.
+4. [gpt/training/loss.py](gpt/training/loss.py), [optim.py](gpt/training/optim.py), [trainer.py](gpt/training/trainer.py): cross-entropy on the next token, the optimizer with warmup and cosine decay, and the training loop with gradient accumulation, periodic evaluation and checkpoints.
+5. [gpt/inference.py](gpt/inference.py): loads a checkpoint (or OpenAI's GPT-2) and generates text, or runs the teacher-forced and free-running walks.
