@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="654" viewBox="0 0 800 654" role="img" aria-label="How far back each layer attends">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="532" viewBox="0 80 800 532" role="img" aria-label="How far back each layer attends">
 <title>How far back each layer attends</title>
 <style>
   text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #0b0b0b; }
@@ -31,10 +31,7 @@
     <path d="M0,0 L10,5 L0,10 z" fill="#eb6834"/></marker>
 </defs>
 
-<rect width="800" height="654" rx="12" class="bg"/>
-<text x="40" y="38" text-anchor="start" class="t">How far back does each layer attend?</text>
-<text x="40" y="60" text-anchor="start" class="s">Validation text, 8,192 predictions. For each token predicting the next one: how many tokens back cover 90% of its</text>
-<text x="40" y="76" text-anchor="start" class="s">attention (averaged over heads). Context length T = 256; each prediction here has 128–255 tokens before it.</text>
+<rect y="80" width="800" height="532" rx="12" class="bg"/>
 <text x="612" y="100" text-anchor="start" class="s b">median reach</text>
 <text x="40" y="140" text-anchor="start" class="b">layer 1</text>
 <path d="M110,152 H590" stroke="#c3c2b7" stroke-width="1"/>
@@ -386,6 +383,4 @@
 <text x="612" y="534" text-anchor="start" class="b">84 tokens</text>
 <text x="612" y="550" text-anchor="start" class="s">44% of its context</text>
 <text x="350.0" y="582" text-anchor="middle" class="s">tokens back needed to cover 90% of a prediction&#x27;s attention (axis spans the full context, 0 to T)</text>
-<text x="40" y="610" text-anchor="start" class="s">Layer 2 is a fixed-size sliding window: about a dozen tokens, a few percent of the context, for almost every prediction.</text>
-<text x="40" y="626" text-anchor="start" class="s">Layers 5 and 6 reach as far as the text requires; layer 1 spreads over most of the context.</text>
 </svg>

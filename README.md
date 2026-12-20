@@ -152,13 +152,15 @@ Attention weighs tokens by how well their content matches; it has no notion of o
 - **After training (middle):** neighboring positions are similar (cosine similarity 0.81 at distance 1, 0.46 at 50) and distant ones opposite (−0.32 at 200). The model learned that positions are ordered without ever being told.
 - **Two options** (`model.pos_emb`): `learned`, a trainable T × C table (the default, as in GPT-2), or `sinusoidal`, a fixed formula with no parameters (right, for reference).
 
-### Figure 8: how far back each layer attends
+### Context length vs Attention
 
 ![One histogram per layer of how many tokens back each prediction needs to cover 90% of its attention: layer 2 is a narrow spike around 12 tokens, layers 3 and 4 wider, layers 5 and 6 spread from about 26 to 140 tokens, and layer 1 sits near the far end](artifacts/attention_by_layer.svg)
 
-- **What's measured:** on validation text, for every token that predicts the next one (t − 1 → t), how many tokens back cover 90% of its attention, averaged over heads. That's its reach, and each layer gets one histogram of it over 8,192 predictions. The context length is T = 256, and each of these predictions has 128–255 tokens before it.
-- **Sliding window:** layer 2's reach is nearly fixed. Its median is 12 tokens, only 7% of the tokens it could see, and 80% of predictions fall within 9–18.
-- **As far as needed:** layers 5 and 6 reach anywhere from about 26 to 140 tokens (median about 85, 45% of their context), depending on the text. Layer 1 always spreads over most of the context (median 150 tokens, 78%).
+- **Reach:** for each token predicting the next one, the number of tokens back that hold 90% of its attention (averaged over heads), measured on validation text. Each layer gets one histogram; the black line is the median.
+- **Layer 1:** spreads its attention over most of the context.
+- **Layer 2:** a narrow sliding window of about a dozen tokens, nearly the same for every prediction.
+- **Layers 3 and 4:** a wider window of a few dozen tokens.
+- **Layers 5 and 6:** the widest spread; they reach as far back as the text needs.
 
 ### Figure 9: which words matter for the next word
 

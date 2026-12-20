@@ -466,10 +466,7 @@ def attention_by_layer_figure(ckpt_path: Path, data_dir: Path, n_windows: int = 
     L, R, TOP, ROW, BAR = 110, 590, 112, 80, 40
     BIN = 4  # tokens per histogram bin
     X = lambda k: L + k / T * (R - L)
-    d = SVG(800, TOP + len(reach) * ROW + 62, "How far back each layer attends")
-    d.text(40, 38, "How far back does each layer attend?", "t", "start")
-    d.text(40, 60, f"Validation text, {n:,} predictions. For each token predicting the next one: how many tokens back cover {COVER:.0%} of its", "s", "start")
-    d.text(40, 76, f"attention (averaged over heads). Context length T = {T}; each prediction here has {HISTORY}–{T - 1} tokens before it.", "s", "start")
+    d = SVG(800, len(reach) * ROW + 52, "How far back each layer attends", top=TOP - 32)
     d.text(612, TOP - 12, "median reach", "s b", "start")
     for li, (r, sh) in enumerate(zip(reach, share)):
         y0 = TOP + li * ROW
@@ -493,8 +490,6 @@ def attention_by_layer_figure(ckpt_path: Path, data_dir: Path, n_windows: int = 
         d.text(612, y0 + BAR - 2, f"{pct(sh, 0.5):.0%} of its context", "s", "start")
     yb = TOP + len(reach) * ROW
     d.text((L + R) / 2, yb - 10, f"tokens back needed to cover {COVER:.0%} of a prediction's attention (axis spans the full context, 0 to T)", "s")
-    d.text(40, yb + 18, "Layer 2 is a fixed-size sliding window: about a dozen tokens, a few percent of the context, for almost every prediction.", "s", "start")
-    d.text(40, yb + 34, "Layers 5 and 6 reach as far as the text requires; layer 1 spreads over most of the context.", "s", "start")
     d.save("attention_by_layer.svg")
 
 
