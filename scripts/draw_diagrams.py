@@ -177,7 +177,7 @@ for cx, name in ((260, "Q  (queries)"), (440, "K  (keys)"), (620, "V  (values)")
     d.rect(cx - 70, 242, 140, 34, "attl"); d.text(cx, 264, name, "b")
 d.text(SX, 264, "(B, T, C) each", "m", "start")
 # head stacks
-for cx, name in ((260, "q"), (440, "k"), (620, "v")):
+for cx, name in ((260, "Q"), (440, "K"), (620, "V")):
     d.path(f"M{cx},276 V296")
     x0 = cx - 55
     for off in (16, 8, 0):
@@ -186,11 +186,17 @@ for cx, name in ((260, "q"), (440, "k"), (620, "v")):
 d.text(40, 318, "split C = nh × hd", "s", "start"); d.text(40, 334, "(view + transpose)", "s", "start")
 d.text(SX, 334, "(B, nh, T, hd)", "m", "start")
 # scores
-d.path("M260,344 V382 H300"); d.path("M440,344 V382 H400")
-d.rect(220, 384, 260, 52, "att"); d.text(350, 406, "scores = q · kᵀ / √hd", "b"); d.text(350, 424, "how well each query matches each key", "s")
+d.path("M260,344 V382"); d.path("M440,344 V382")
+d.rect(220, 384, 260, 66, "att")
+d.text(336, 418, "scores =", "b", "end")
+d.add('<text x="378" y="406" text-anchor="middle" class="b">Q K<tspan baseline-shift="super" style="font-size:10px">T</tspan></text>')
+d.add('<path d="M352,412 H404" stroke="#0b0b0b" stroke-width="1.2"/>')  # fraction bar
+d.add('<path d="M361,425 L364,432 L369,417 H392" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>')  # square root
+d.text(380, 430, "hd", "b")
+d.text(350, 444, "how well each query matches each key", "s")
 d.text(SX, 414, "(B, nh, T, T)", "m", "start")
 # causal mask
-d.path("M350,436 V462")
+d.path("M350,450 V462")
 d.rect(220, 464, 260, 160, "data")
 d.text(350, 486, "causal mask", "b"); d.text(350, 503, "key j →", "s")
 gx, gy, cs = 306, 510, 22
@@ -213,7 +219,7 @@ d.text(40, 674, "−∞ → weight 0:", "s", "start"); d.text(40, 690, "the futu
 # weighted sum
 d.path("M350,704 V730")
 d.path("M620,344 V757 H602")
-d.rect(300, 732, 300, 52, "att"); d.text(450, 754, "weights @ v", "b"); d.text(450, 772, "weighted mix of the visible tokens' values", "s")
+d.rect(300, 732, 300, 52, "att"); d.text(450, 754, "weights · V", "b"); d.text(450, 772, "weighted mix of the visible tokens' values", "s")
 d.text(SX, 762, "(B, nh, T, hd)", "m", "start")
 # merge + project
 d.path("M450,784 V808")

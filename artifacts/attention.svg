@@ -55,27 +55,31 @@
 <rect x="221" y="298" width="110" height="30" rx="6" class="attl"/>
 <rect x="213" y="306" width="110" height="30" rx="6" class="attl"/>
 <rect x="205" y="314" width="110" height="30" rx="6" class="attl"/>
-<text x="260" y="334" text-anchor="middle" class="s">q: nh heads</text>
+<text x="260" y="334" text-anchor="middle" class="s">Q: nh heads</text>
 <path d="M440,276 V296" class="a"/>
 <rect x="401" y="298" width="110" height="30" rx="6" class="attl"/>
 <rect x="393" y="306" width="110" height="30" rx="6" class="attl"/>
 <rect x="385" y="314" width="110" height="30" rx="6" class="attl"/>
-<text x="440" y="334" text-anchor="middle" class="s">k: nh heads</text>
+<text x="440" y="334" text-anchor="middle" class="s">K: nh heads</text>
 <path d="M620,276 V296" class="a"/>
 <rect x="581" y="298" width="110" height="30" rx="6" class="attl"/>
 <rect x="573" y="306" width="110" height="30" rx="6" class="attl"/>
 <rect x="565" y="314" width="110" height="30" rx="6" class="attl"/>
-<text x="620" y="334" text-anchor="middle" class="s">v: nh heads</text>
+<text x="620" y="334" text-anchor="middle" class="s">V: nh heads</text>
 <text x="40" y="318" text-anchor="start" class="s">split C = nh × hd</text>
 <text x="40" y="334" text-anchor="start" class="s">(view + transpose)</text>
 <text x="712" y="334" text-anchor="start" class="m">(B, nh, T, hd)</text>
-<path d="M260,344 V382 H300" class="a"/>
-<path d="M440,344 V382 H400" class="a"/>
-<rect x="220" y="384" width="260" height="52" rx="8" class="att"/>
-<text x="350" y="406" text-anchor="middle" class="b">scores = q · kᵀ / √hd</text>
-<text x="350" y="424" text-anchor="middle" class="s">how well each query matches each key</text>
+<path d="M260,344 V382" class="a"/>
+<path d="M440,344 V382" class="a"/>
+<rect x="220" y="384" width="260" height="66" rx="8" class="att"/>
+<text x="336" y="418" text-anchor="end" class="b">scores =</text>
+<text x="378" y="406" text-anchor="middle" class="b">Q K<tspan baseline-shift="super" style="font-size:10px">T</tspan></text>
+<path d="M352,412 H404" stroke="#0b0b0b" stroke-width="1.2"/>
+<path d="M361,425 L364,432 L369,417 H392" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="380" y="430" text-anchor="middle" class="b">hd</text>
+<text x="350" y="444" text-anchor="middle" class="s">how well each query matches each key</text>
 <text x="712" y="414" text-anchor="start" class="m">(B, nh, T, T)</text>
-<path d="M350,436 V462" class="a"/>
+<path d="M350,450 V462" class="a"/>
 <rect x="220" y="464" width="260" height="160" rx="8" class="data"/>
 <text x="350" y="486" text-anchor="middle" class="b">causal mask</text>
 <text x="350" y="503" text-anchor="middle" class="s">key j →</text>
@@ -115,7 +119,7 @@
 <path d="M350,704 V730" class="a"/>
 <path d="M620,344 V757 H602" class="a"/>
 <rect x="300" y="732" width="300" height="52" rx="8" class="att"/>
-<text x="450" y="754" text-anchor="middle" class="b">weights @ v</text>
+<text x="450" y="754" text-anchor="middle" class="b">weights · V</text>
 <text x="450" y="772" text-anchor="middle" class="s">weighted mix of the visible tokens&#x27; values</text>
 <text x="712" y="762" text-anchor="start" class="m">(B, nh, T, hd)</text>
 <path d="M450,784 V808" class="a"/>

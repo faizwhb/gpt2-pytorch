@@ -61,10 +61,10 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 
 ### Figure 3: multi-head causal self-attention
 
-![Multi-head causal self-attention: one linear layer produces Q, K and V; each is split into heads; scores q·kᵀ/√hd are masked so position i only sees positions up to i, softmaxed, used to mix the values; heads are merged and projected back to C](artifacts/attention.svg)
+![Multi-head causal self-attention: one linear layer produces Q, K and V; each is split into heads; scores Q Kᵀ / √hd are masked so position i only sees positions up to i, softmaxed, used to mix the values; heads are merged and projected back to C](artifacts/attention.svg)
 
 1. **Q, K and V:** one `Linear(C, 3C)` produces queries, keys and values for every token, which are split into `nh` heads of size `hd = C / nh`.
-2. **Scores:** each head compares every query with every key (`q · kᵀ / √hd`, a `T × T` matrix per head). Dividing by `√hd` keeps the scores in a range where softmax still spreads attention over several tokens.
+2. **Scores:** each head compares every query with every key (`Q Kᵀ / √hd`, a `T × T` matrix per head). Dividing by `√hd` keeps the scores in a range where softmax still spreads attention over several tokens.
 3. **Causal mask:** it sets scores for *future* positions to −∞, so after the softmax they get weight 0. This is what makes it a language model: position *i* can't peek at token *i+1*.
 4. **Mix and merge:** each position's output is a weighted average of the value vectors it can see. The heads are concatenated back to C and mixed by `c_proj`.
 5. **In code:** [gpt/model/attention.py](gpt/model/attention.py), written out by hand: about 15 lines of tensor operations, with no fused kernels.
