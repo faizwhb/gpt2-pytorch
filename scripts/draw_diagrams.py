@@ -388,9 +388,7 @@ def position_similarity_figure(ckpt_path: Path):
               ("sinusoidal (reference)", cosine(sinusoidal_table(T, C)))]
 
     SIZE, GAP, X0 = 200, 52, 70
-    d = SVG(X0 + 3 * SIZE + 2 * GAP + 80, 420, "Similarity between position vectors")
-    d.text(40, 38, "Position embeddings: how similar is position i to position j?", "t", "start")
-    d.text(40, 60, "Cosine similarity of the position embeddings of positions i and j, for i, j = 0 … T−1, before and after training.", "s", "start")
+    d = SVG(X0 + 3 * SIZE + 2 * GAP + 80, 274, "Similarity between position vectors", top=70)
     for p, (title, sim) in enumerate(panels):
         x0, y0 = X0 + p * (SIZE + GAP), 104
         d.text(x0 + SIZE / 2, y0 - 12, title, "b")
@@ -401,10 +399,6 @@ def position_similarity_figure(ckpt_path: Path):
         d.text(x0 - 10, y0 + SIZE / 2 + 4, "i", "mb", "end")
         d.text(x0, y0 + SIZE + 16, "0", "m", "start"); d.text(x0 + SIZE, y0 + SIZE + 16, "T−1", "m", "end")
         d.text(x0 + SIZE / 2, y0 + SIZE + 18, "j", "mb")
-        at = lambda k: float(np.diagonal(sim, k).mean())
-        d.text(x0, y0 + SIZE + 40, "average similarity at distance", "s", "start")
-        fmt = lambda v: "0.00" if abs(v) < 0.005 else f"{v:+.2f}"
-        d.text(x0, y0 + SIZE + 56, f"1: {fmt(at(1))} · 50: {fmt(at(50))} · 200: {fmt(at(200))}", "m", "start")
     # color bar
     cx = X0 + 3 * SIZE + 2 * GAP + 18
     d.add('<defs><linearGradient id="cbar" x1="0" y1="0" x2="0" y2="1">'
@@ -413,8 +407,6 @@ def position_similarity_figure(ckpt_path: Path):
     d.add(f'<rect x="{cx}" y="104" width="14" height="{SIZE}" fill="url(#cbar)" stroke="#c3c2b7"/>')
     for frac, label in ((0, "1"), (0.5, "0"), (1, "−1")):
         d.text(cx + 20, 104 + frac * SIZE + 4, label, "m", "start")
-    d.text(40, 392, "Blue: similar · gray: unrelated · red: opposite. Before training all positions are unrelated; after training, neighboring", "s", "start")
-    d.text(40, 408, "positions are similar and distant ones opposite, so the model learned that positions are ordered.", "s", "start")
     d.save("position_similarity.svg")
 
 

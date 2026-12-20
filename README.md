@@ -142,7 +142,7 @@ A model can be run on a known story in two ways, which differ in where each inpu
 
 These figures look inside the trained `tiny` model from the previous section.
 
-### Figure 7: positional embeddings
+### Visualisation of Positional Embeddings
 
 Attention weighs tokens by how well their content matches; it has no notion of order of its own. So each position gets a position embedding, which is added to the token embedding (figure 5). The same word then enters the model differently at different positions.
 
