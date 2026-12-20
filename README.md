@@ -2,7 +2,7 @@
 
 GPT-2 implemented from scratch, trained on TinyStories, and verified against Hugging Face's implementation.
 
-**Contents:** [Overview](#overview) · [Architecture](#architecture) · [Training on TinyStories](#training-on-tinystories) · [Comparison with the Hugging Face implementation](#comparison-with-the-hugging-face-implementation) · [Code overview](#code-overview) · [Next steps](#next-steps)
+**Contents:** [Overview](#overview) · [Architecture](#architecture) · [Training on TinyStories](#training-on-tinystories) · [Comparison with the Hugging Face implementation](#comparison-with-the-hugging-face-implementation) · [Code overview](#code-overview)
 
 ---
 
@@ -200,27 +200,7 @@ Both models read the same real story (teacher-forced) and guess each next word; 
 
 ## Code overview
 
-### Quickstart
-
-Run everything from the repo root.
-
-```bash
-# Environment: Python 3.12 with the pinned packages
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt     # pick the torch build for your CUDA version (see the file)
-
-# Data, training, inspection: see "Training on TinyStories" above
-python scripts/prepare_data.py
-python scripts/train.py --config tiny
-
-# Check the model against Hugging Face's GPT-2 (downloads ~550 MB once)
-python scripts/check_hf_parity.py
-
-# Tests (~2 min, CPU)
-python -m unittest discover -s tests -t .
-```
-
-### Layout
+### Project structure
 
 ```
 gpt2-pytorch/
@@ -253,6 +233,15 @@ gpt2-pytorch/
 └── out/                        # generated, not in git: <run>/ckpt.pt, log.csv, config.yaml
 ```
 
+### Setup
+
+Python 3.12 with the pinned packages:
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt     # pick the torch build for your CUDA version (see the file)
+```
+
 ### How the pieces connect
 
 ```
@@ -272,26 +261,50 @@ inference.py / simulate.py ─► gpt.inference.GPTInference.from_checkpoint
 
 ### Configuration
 
-Each experiment is one YAML file in [configs/](configs/) with three sections:
-- **`model`:** the architecture
-- **`optim`:** the optimizer and LR schedule
-- **`train`:** data, batch size, run length and logging
+Each experiment is one YAML file in [configs/](configs/), with a `model` section (the architecture), an `optim` section (the optimizer and learning-rate schedule) and a `train` section (data, batch size, run length and logging). The `tiny` model was trained with [configs/tiny.yaml](configs/tiny.yaml):
 
-[configs/tiny.yaml](configs/tiny.yaml) lists every option with a comment. Options left out of a file take the defaults in [gpt/config.py](gpt/config.py) and [gpt/model/config.py](gpt/model/config.py). Any option can be overridden on the command line as `section.key=value`:
+```yaml
+model:
+  seq_len: 256            # max context length (tokens)
+  vocab_size: 50257       # GPT-2 BPE
+  n_layer: 6              # depth: number of transformer blocks
+  n_head: 6               # attention heads per block (must divide n_embd)
+  n_embd: 384             # width of the residual stream
+  mlp_ratio: 4            # MLP hidden width = mlp_ratio * n_embd
+  activation: gelu        # gelu | relu
+  dropout: 0.0
+  bias: true              # biases in Linear and LayerNorm layers
+  tie_embeddings: true    # output layer shares the token-embedding weight
+  pos_emb: learned        # learned (GPT-2) | sinusoidal (fixed, original Transformer)
 
-```bash
-# deeper and wider (n_head must divide n_embd)
-python scripts/train.py --config tiny model.n_layer=8 model.n_embd=512 model.n_head=8 train.out_dir=out/tiny_8L
+optim:
+  name: adamw             # adamw | adam | sgd
+  lr: 1.0e-3              # peak learning rate
+  min_lr: 1.0e-4          # final learning rate
+  schedule: cosine        # cosine | linear | constant (after warmup)
+  warmup_steps: 500
+  weight_decay: 0.1       # on weight matrices / embeddings only
+  beta1: 0.9              # adam / adamw
+  beta2: 0.95             # adam / adamw
+  eps: 1.0e-8             # adam / adamw
+  momentum: 0.9           # sgd
+  grad_clip: 1.0          # max gradient norm, 0 = off
 
-# architecture variants
-python scripts/train.py --config tiny model.pos_emb=sinusoidal model.activation=relu model.tie_embeddings=false \
-    train.out_dir=out/tiny_variant
-
-# a different optimizer and schedule
-python scripts/train.py --config tiny optim.name=sgd optim.lr=0.05 optim.schedule=linear train.out_dir=out/tiny_sgd
-
-# check the resolved config and parameter count without training
-python scripts/train.py --config tiny model.n_layer=12 --dry_run
+train:
+  data_dir: data/tinystories
+  out_dir: out/tiny
+  init_from: scratch      # scratch | resume (from out_dir/ckpt.pt)
+  overwrite: false        # allow a scratch run to replace an existing out_dir/ckpt.pt
+  batch_size: 32          # micro-batch; tokens/step = batch_size * grad_accum_steps * seq_len = 32,768
+  grad_accum_steps: 4
+  max_steps: 10000
+  log_interval: 10
+  eval_interval: 250
+  eval_batches: 50
+  sample_interval: 500
+  sample_prompt: Once upon a time
+  seed: 1337
+  device: cuda
 ```
 
 | Section | Options |
@@ -300,34 +313,18 @@ python scripts/train.py --config tiny model.n_layer=12 --dry_run
 | `optim` | `name` (adamw \| adam \| sgd), `lr`, `min_lr`, `schedule` (cosine \| linear \| constant), `warmup_steps`, `weight_decay`, `beta1`, `beta2`, `eps`, `momentum` (sgd), `grad_clip` (0 = off) |
 | `train` | `data_dir`, `out_dir`, `init_from` (scratch \| resume), `overwrite`, `batch_size`, `grad_accum_steps`, `max_steps`, `log_interval`, `eval_interval`, `eval_batches`, `sample_interval`, `sample_prompt`, `seed`, `device` |
 
-- **Validation:** mistakes fail before training starts, with a message saying what's wrong: an unknown option (`model.n_layers`), a wrong type (`model.n_layer=abc`), an invalid choice (`optim.name=lion`), or `n_head` not dividing `n_embd`.
-- **Reproducibility:** each run saves its resolved config to `out/<run>/config.yaml`, and the full config is also stored in `ckpt.pt`.
+### Entry points
 
-| Config | Layers / heads / dim | Context | Params | Micro-batch × accumulation steps | Tokens per optimizer step | Measured speed |
-|---|---|---|---|---|---|---|
-| `tiny` | 6 / 6 / 384 | 256 | 30.0M | 32 × 4 | 32,768 | ~49k tok/s |
-| `gpt2` | 12 / 12 / 768 | 256 | 123.9M | 16 × 32 | 131,072 | ~15k tok/s |
-
-GPT-2 small itself has 124.4M parameters. The difference is the position table: 1024 rows there, 256 here.
-
-### Scripts
-
-| Script | What it does | Writes |
-|---|---|---|
-| [scripts/prepare_data.py](scripts/prepare_data.py) | Downloads TinyStories V2, tokenizes it with GPT-2 BPE (EOS after each story), writes flat `uint16` token files | `data/tinystories/train.bin`, `val.bin` |
-| [scripts/train.py](scripts/train.py) | Trains from a config (`--config tiny`, plus overrides); evaluates, samples and checkpoints as it goes | `out/<run>/ckpt.pt`, `log.csv`, `config.yaml` |
-| [scripts/inference.py](scripts/inference.py) | Loads a checkpoint; generates text (`--mode generate`), or walks through a real story comparing predictions with the true next tokens (`--mode walk`) | nothing (prints to stdout) |
-| [scripts/simulate.py](scripts/simulate.py) | Teacher-forced and free-running walks from the same true prompt, next to the ground truth; `--interactive` steps one token per Enter key | nothing (prints to stdout) |
-| [scripts/plot.py](scripts/plot.py) | Training curves from one or more runs' `log.csv` | `out/training_curves.html`; with `--svg`, the README figure |
-| [scripts/check_hf_parity.py](scripts/check_hf_parity.py) | Loads OpenAI's GPT-2 into `GPT` and compares logits, predictions, loss and greedy generation with Hugging Face | nothing (prints PASS/FAIL; exits non-zero on mismatch) |
-| [scripts/draw_diagrams.py](scripts/draw_diagrams.py) | Draws the eight architecture figures (figures 6–8 read the trained model from `out/tiny/ckpt.pt`) | `artifacts/*.svg` |
-
-Useful options:
-- **`train.py`:** `--config` (a name in `configs/` or a path), `--dry_run`, then any number of `section.key=value` overrides. Resume an interrupted run with `train.init_from=resume`. A scratch run refuses to overwrite an existing `ckpt.pt` unless you pass `train.overwrite=true`.
-- **`inference.py` / `simulate.py`:** `--ckpt` (a checkpoint path, or `hf:gpt2` / `hf:gpt2-medium` / `-large` / `-xl`), `--text` for your own ground-truth text instead of a random validation story, `--seed` to pick the story, `--device cpu`.
-- **`plot.py`:** pass several run directories to compare them in one report (one color per run, up to 8). The HTML report has hover tooltips, light and dark mode, and the full numbers as tables. `--png` needs Chrome or Chromium for headless rendering.
+| Script | What it does |
+|---|---|
+| [scripts/prepare_data.py](scripts/prepare_data.py) | Downloads TinyStories V2, tokenizes it and writes `data/tinystories/{train,val}.bin` |
+| [scripts/train.py](scripts/train.py) | Trains a model from a config, e.g. `--config tiny`, saving checkpoints and a metrics log to `out/<run>/` |
+| [scripts/inference.py](scripts/inference.py) | Generates text from a checkpoint (`--mode generate`), or walks through a story comparing guesses with the real next words (`--mode walk`) |
+| [scripts/simulate.py](scripts/simulate.py) | Runs the teacher-forced and free-running walks on a story |
 
 ### Library
+
+The `gpt` package can be used from your own code (with the repo root on your Python path):
 
 | Module | Main contents |
 |---|---|
@@ -338,8 +335,6 @@ Useful options:
 | [gpt/metrics.py](gpt/metrics.py) | `evaluate(model, loader, num_batches, autocast_ctx, token_bytes)` returns `loss`, `ppl`, `bits_per_token`, `bits_per_byte` and `acc`; also `perplexity`, `bits_per_token`, `token_accuracy` |
 | [gpt/inference.py](gpt/inference.py) | `GPTInference.from_checkpoint(path_or_"hf:gpt2", device)` with `generate(prompt)`, `next_token_probs(ids)`, `teacher_forced(ids, top_k)`, `simulate(ids, prompt_len, max_steps, temperature, top_k)`, `encode` / `decode` |
 | [gpt/plotting.py](gpt/plotting.py) | `write_report(run_dirs, out_path)`, `write_png(html_path, png_path)`, `find_runs(out_root)`, `read_log(path)` |
-
-From Python (run from the repo root so `gpt` is importable):
 
 ```python
 from gpt.config import load_config
@@ -357,45 +352,3 @@ print(inf.generate("Once upon a time", max_new_tokens=100))
 preds, summary = inf.teacher_forced(inf.encode("Once upon a time, there was a little dog."), top_k=3)
 steps, summary = inf.simulate(inf.encode("Once upon a time, there was a little dog named Max."), prompt_len=5, max_steps=10)
 ```
-
-### Tests
-
-```bash
-python -m unittest discover -s tests -t .           # everything (~2 min on CPU)
-python -m unittest tests.test_model                 # one file
-python -m unittest tests.test_model.TestModel.test_causal
-```
-
-The 64 tests use tiny models and small temporary token files, all on CPU, so they need neither a GPU nor the real dataset and are safe to run during a training run. They use Python's built-in `unittest`, so there's nothing extra to install; pytest runs them unchanged too.
-
-| File | What it checks |
-|---|---|
-| [tests/test_model.py](tests/test_model.py) | output shapes; causality (future tokens don't change earlier logits); loss at init ≈ ln(vocab); 124.44M parameters for GPT-2 small; overfitting one batch; weight tying; learned vs. sinusoidal positions; architecture options; invalid configs; `generate` |
-| [tests/test_config.py](tests/test_config.py) | the `tiny` / `gpt2` configs; typed overrides; `1e-3` in YAML; save/reload; every kind of invalid config |
-| [tests/test_optim.py](tests/test_optim.py) | warmup and the cosine / linear / constant schedules; each optimizer and its settings; weight decay only on matrices |
-| [tests/test_data.py](tests/test_data.py) | splitting stories on EOS; writing `.bin` files; `TokenLoader` windows (`y` = `x` shifted by one); `random_story` |
-| [tests/test_metrics.py](tests/test_metrics.py) | token byte lengths match UTF-8 exactly; `evaluate()` against hand-computed values |
-| [tests/test_inference.py](tests/test_inference.py) | the one-pass teacher-forced walk equals feeding each prefix separately; both simulation walks; checkpoint round trip |
-| [tests/test_train.py](tests/test_train.py) | end to end: train → checkpoint → resume; refusing to overwrite; architecture and optimizer variants; a diverging run stops with a clear error; `--dry_run` |
-| [tests/test_pretrained.py](tests/test_pretrained.py) | a random small HF GPT-2 converts with identical logits (no download); Conv1D transposes; OpenAI's real GPT-2 matches HF (skipped until the weights are downloaded) |
-| [tests/test_plotting.py](tests/test_plotting.py) | the report reads exactly the trainer's log columns; hostile run names can't inject markup; limits; PNG export (skipped without Chrome) |
-| [tests/test_package.py](tests/test_package.py) | every module imports on its own (no circular imports); a trained `out/tiny/ckpt.pt` still loads and predicts well (skipped if it isn't there) |
-
-### Things to know
-
-- **Sequence length is set only by the model config.** `model.seq_len` sizes the position embeddings and the causal mask, and the trainer passes the same value to `TokenLoader`. The `.bin` files have no fixed row length, so the same data works for any context length.
-- **Context is 256 for now.** With hand-written attention, the stored `(B, nh, T, T)` attention matrices dominate memory on an 8 GB GPU. At T = 1024 the 124M model only fits at batch 2 (see PLAN.md §6).
-- **Checkpoints.** `ckpt.pt` is the latest checkpoint, not the best one; it's overwritten at every eval (every 250 steps). It stores the model config, so `GPTInference.from_checkpoint` rebuilds the right model shape. Saves are atomic (write to a temp file, then rename), so it's safe to read during training.
-- **Resuming.** `train.init_from=resume` restores the model, optimizer and step, and refuses to start if the model config differs from the checkpoint's. The LR schedule depends on `train.max_steps`, so keep it the same when resuming. Random-number state isn't restored, so a resumed run sees different batches than an uninterrupted one would.
-- **Diverging runs.** If the loss becomes NaN or infinite, training stops with a suggestion (lower `optim.lr`, or enable `optim.grad_clip`). For example, SGD at `lr=0.3` with clipping off diverges within ~30 steps.
-- **Inference while training.** Training `tiny` uses ~6.9 of 8 GB of GPU memory. Run inference with `--device cpu` while a run is going, to avoid crashing it with an out-of-memory error.
-
----
-
-## Next steps
-
-1. Train the 124M `gpt2` config on TinyStories: the same-data comparison with `tiny`, at 4× the parameters.
-2. Fine-tune OpenAI's GPT-2 on TinyStories (starting from `load_hf_gpt2`) and compare with training from scratch.
-3. Prepare a slice of FineWeb-Edu and train on general web text.
-4. Architecture experiments with the config system, e.g. depth vs. width at a fixed parameter count, learned vs. sinusoidal positions, AdamW vs. SGD, compared in one `plot.py` report.
-5. Later, as separate experiments: memory and speed optimizations (to get back to longer context), then RoPE, GQA, SwiGLU and RMSNorm.
