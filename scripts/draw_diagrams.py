@@ -11,6 +11,7 @@
     artifacts/word_importance.svg         p(correct next word) when one earlier word is replaced, row by row (--ckpt)
     artifacts/teacher_forcing.svg         teacher-forced vs. free-running: where each input word comes from (--ckpt)
     artifacts/tiny_vs_gpt2.svg            the same story, teacher-forced, through tiny and OpenAI's GPT-2 (--ckpt, HF)
+    artifacts/generation.gif              the README banner: tiny writing a story one token at a time (--ckpt, Pillow)
 
 Usage: python scripts/draw_diagrams.py [--out artifacts]
 Dimensions are shown as symbols (B, T, C, N, nh, hd, V). The worked examples in embed_input.svg and embed_output.svg
@@ -771,7 +772,69 @@ def causal_mask_figure(ckpt_path: Path):
     d.save("causal_mask.svg")
 
 
+def generation_gif(ckpt_path: Path, prompt: str = "Once upon a time", n_tokens: int = 20, seed: int = 7,
+                   ms_per_token: int = 20, hold_ms: int = 2500):
+    """The README banner: the prompt, then each sampled token appearing one at a time, then a pause before it loops."""
+    import sys
+
+    import torch
+    from PIL import Image, ImageDraw, ImageFont
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from gpt.inference import GPTInference
+
+    inf = GPTInference.from_checkpoint(str(ckpt_path), device="cpu")
+    ids = inf.encode(prompt)
+    torch.manual_seed(seed)
+    out = inf.model.generate(torch.tensor([ids]), n_tokens, temperature=0.8, top_k=50)[0].tolist()
+
+    S, W, PAD = 2, 800, 24  # drawn at 2x for sharp text, shown at width W
+    fonts = Path("/usr/share/fonts/truetype/noto")
+    try:
+        font = ImageFont.truetype(str(fonts / "NotoSansMono-Regular.ttf"), 18 * S)
+        bold = ImageFont.truetype(str(fonts / "NotoSansMono-SemiBold.ttf"), 18 * S)
+    except OSError:
+        font = bold = ImageFont.load_default(18 * S)
+    # words of the full text, each tagged as prompt or generated, wrapped once so lines never move between frames
+    full = inf.decode(out)
+    words, pos = [], 0
+    for w in full.split(" "):
+        words.append((w, pos >= len(prompt)))
+        pos += len(w) + 1
+    space, line_h = font.getlength(" "), 30 * S
+    lines, x = [[]], 0
+    for w, gen in words:
+        wl = font.getlength(w)
+        if x and x + wl > (W - 2 * PAD) * S:
+            lines.append([]); x = 0
+        lines[-1].append((w, gen, x)); x += wl + space
+    H = 2 * PAD + len(lines) * 30
+
+    def frame(n_chars):  # draw the first n_chars characters of the full text
+        img = Image.new("RGB", (W * S, H * S), "#ffffff")
+        d = ImageDraw.Draw(img)
+        shown, cursor = 0, None
+        for li, line in enumerate(lines):
+            y = PAD * S + li * line_h
+            for w, gen, x in line:
+                part = w[:max(0, n_chars - shown)]
+                if part:
+                    d.text((PAD * S + x, y), part, font=bold if not gen else font, fill="#2a78d6" if gen else "#0b0b0b")
+                    cursor = (PAD * S + x + font.getlength(part), y)
+                shown += len(w) + 1
+        if cursor:
+            d.rectangle([cursor[0] + 3 * S, cursor[1] + 4 * S, cursor[0] + 13 * S, cursor[1] + 24 * S], fill="#eb6834")
+        return img.resize((W, H), Image.LANCZOS)
+
+    lengths = [len(inf.decode(out[:len(ids) + k])) for k in range(n_tokens + 1)]
+    frames = [frame(n) for n in lengths]
+    durations = [600] + [ms_per_token] * (n_tokens - 1) + [hold_ms]
+    frames[0].save(OUT / "generation.gif", save_all=True, append_images=frames[1:], duration=durations, loop=0,
+                   optimize=True)
+
+
 if Path(ARGS.ckpt).exists():
+    generation_gif(Path(ARGS.ckpt))
     causal_mask_figure(Path(ARGS.ckpt))
     position_similarity_figure(Path(ARGS.ckpt))
     word_importance_figure(Path(ARGS.ckpt))

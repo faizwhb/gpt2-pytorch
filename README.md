@@ -2,6 +2,8 @@
 
 GPT-2 implemented from scratch, trained on TinyStories, and verified against Hugging Face's implementation.
 
+![The trained tiny model continuing "Once upon a time" one token at a time](artifacts/generation.gif)
+
 **Contents:** [Overview](#overview) · [Architecture](#architecture) · [Training on TinyStories](#training-on-tinystories) · [What the trained model learned](#what-the-trained-model-learned) · [Comparison with the Hugging Face implementation](#comparison-with-the-hugging-face-implementation) · [Code overview](#code-overview)
 
 ---
