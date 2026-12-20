@@ -1,10 +1,11 @@
-"""Draw the six architecture diagrams used in the README, as plain (hand-editable) SVG files.
+"""Draw the seven architecture diagrams used in the README, as plain (hand-editable) SVG files.
 
     artifacts/architecture_overview.svg   the whole model: embeddings -> N blocks on the residual stream -> output head
     artifacts/transformer_block.svg       one block: ln_1 -> attention -> add, ln_2 -> MLP -> add
     artifacts/attention.svg               multi-head causal self-attention, step by step with tensor shapes
     artifacts/embedding_matrix.svg        token ids -> vectors (one-hot x wte) and back (h x wte^T), one shared matrix
     artifacts/position_similarity.svg     how similar position vectors are: learned (from --ckpt) vs. sinusoidal
+    artifacts/attention_by_layer.svg      attention maps per layer, averaged over validation text (--ckpt, data/)
     artifacts/input_output.svg            token ids -> embeddings, and hidden state -> logits -> next token
 
 Usage: python scripts/draw_diagrams.py [--out artifacts]
@@ -447,8 +448,106 @@ def position_similarity_figure(ckpt_path: Path):
     d.save("position_similarity.svg")
 
 
+# ---------------------------------------------------------------------------------------------------------
+# 7. Where each layer attends: attention maps (query i x key j), averaged over heads and validation text
+# ---------------------------------------------------------------------------------------------------------
+NEAR = 16  # "local" = within this many tokens back
+
+
+def attention_by_layer_figure(ckpt_path: Path, data_dir: Path, n_windows: int = 64):
+    import base64
+    import io
+    import math
+    import sys
+
+    import numpy as np
+    import torch
+    import torch.nn.functional as F
+    from PIL import Image
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from gpt.data import TokenLoader
+    from gpt.training.checkpoint import load_checkpoint, model_from_checkpoint
+
+    model = model_from_checkpoint(load_checkpoint(ckpt_path)).eval()
+    T = model.config.seq_len
+    sums = [torch.zeros(T, T) for _ in model.blocks]
+
+    def forward_keeping_weights(self, x):  # same math as CausalSelfAttention.forward, but keeps the weights
+        B, T_, C = x.shape
+        q, k, v = self.c_attn(x).split(C, dim=2)
+        q, k, v = (t.view(B, T_, self.n_head, self.head_dim).transpose(1, 2) for t in (q, k, v))
+        att = (q @ k.transpose(-2, -1)) / math.sqrt(self.head_dim)
+        att = F.softmax(att.masked_fill(~self.mask[:, :, :T_, :T_], float("-inf")), dim=-1)
+        sums[self.layer_index] += att.mean(dim=1).sum(dim=0)  # average over heads, sum over the batch
+        return self.c_proj((att @ v).transpose(1, 2).contiguous().view(B, T_, C))
+
+    for i, blk in enumerate(model.blocks):
+        blk.attn.layer_index = i
+        blk.attn.forward = forward_keeping_weights.__get__(blk.attn)
+    torch.manual_seed(0)
+    loader = TokenLoader(data_dir / "val.bin", 16, T, "cpu")
+    with torch.no_grad():
+        for _ in range(n_windows // 16):
+            model(loader.get_batch()[0])
+    maps = [(m / n_windows).numpy() for m in sums]
+
+    dist = np.arange(T)[:, None] - np.arange(T)[None, :]
+    late = slice(T // 2, T)  # queries that can look back at least T/2 tokens
+
+    def stats(m):
+        rows = m[late]
+        within = rows[(dist[late] >= 0) & (dist[late] < NEAR)].sum() / rows.shape[0]
+        mean_back = (rows * dist[late].clip(min=0)).sum() / rows.shape[0]
+        return within, mean_back
+
+    def heatmap_uri(m):  # sequential blue on a log scale: three decades below the layer's 99th percentile
+        hi = np.quantile(m[m > 0], 0.99)
+        lo = hi / 1000
+        v = np.clip((np.log(np.maximum(m, lo)) - np.log(lo)) / (np.log(hi) - np.log(lo)), 0, 1)
+        v = np.where(m > 0, v, 0)[..., None]
+        light, dark = np.array([252, 252, 251.]), np.array([16, 66, 129.])
+        rgb = light + v * (dark - light)
+        buf = io.BytesIO()
+        Image.fromarray(rgb.astype(np.uint8)).save(buf, format="PNG", optimize=True)
+        return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+    SIZE, GAP, ROW = 200, 46, 106  # ROW: space below each heatmap for its labels
+    d = SVG(40 + 3 * SIZE + 2 * GAP + 60, 120 + 2 * (SIZE + ROW) + 10, "Where each layer attends")
+    d.text(40, 38, "Where each layer attends: some read a sliding window, others reach far back", "t", "start")
+    d.text(40, 60, "Attention from query position i to key position j, averaged over heads and validation text.", "s", "start")
+    d.text(40, 76, "Darker = more attention (log scale, per layer). Orange line: 90% of each row's attention lies between it and the diagonal.", "s", "start")
+    for li, m in enumerate(maps):
+        r, c = divmod(li, 3)
+        x0, y0 = 60 + c * (SIZE + GAP), 120 + r * (SIZE + ROW)
+        within, mean_back = stats(m)
+        d.text(x0, y0 - 10, f"layer {li + 1}", "b", "start")
+        d.add(f'<image x="{x0}" y="{y0}" width="{SIZE}" height="{SIZE}" href="{heatmap_uri(m)}" style="image-rendering:pixelated"/>')
+        d.add(f'<rect x="{x0}" y="{y0}" width="{SIZE}" height="{SIZE}" fill="none" stroke="#c3c2b7"/>')
+        # threshold line: for each query row, the key position that encloses 90% of its attention
+        pts = []
+        for i in range(0, T, 4):
+            cum = np.cumsum(m[i, : i + 1][::-1])  # attention summed from the diagonal leftwards
+            j = i - int(np.searchsorted(cum, 0.9 * cum[-1]))
+            pts.append(f"{x0 + (j + 0.5) * SIZE / T:.1f},{y0 + (i + 0.5) * SIZE / T:.1f}")
+        d.add(f'<polyline points="{" ".join(pts)}" fill="none" stroke="#eb6834" stroke-width="1.8" stroke-linejoin="round"/>')
+        d.text(x0 - 6, y0 + 12, "0", "m", "end"); d.text(x0 - 6, y0 + SIZE, "T−1", "m", "end")
+        d.text(x0 - 6, y0 + SIZE / 2 + 4, "i", "mb", "end")
+        d.text(x0, y0 + SIZE + 14, "0", "m", "start"); d.text(x0 + SIZE, y0 + SIZE + 14, "T−1", "m", "end")
+        d.text(x0 + SIZE / 2, y0 + SIZE + 14, "j", "mb")
+        d.text(x0, y0 + SIZE + 34, f"{within:.0%} within the last {NEAR} tokens", "s", "start")
+        d.text(x0, y0 + SIZE + 50, f"on average {mean_back:.0f} tokens back", "s", "start")
+    d.text(40, d.h - 18, "Layer 2 is a thin diagonal band, a sliding window; the band widens in layers 3 and 4; layers 1, 5 and 6 reach all the way back.", "s", "start")
+    d.save("attention_by_layer.svg")
+
+
 if Path(ARGS.ckpt).exists():
     position_similarity_figure(Path(ARGS.ckpt))
+    data_dir = Path(__file__).resolve().parents[1] / "data" / "tinystories"
+    if (data_dir / "val.bin").exists():
+        attention_by_layer_figure(Path(ARGS.ckpt), data_dir)
+    else:
+        print(f"skipped attention_by_layer.svg: no validation data at {data_dir}")
 else:
-    print(f"skipped position_similarity.svg: no checkpoint at {ARGS.ckpt}")
+    print(f"skipped position_similarity.svg and attention_by_layer.svg: no checkpoint at {ARGS.ckpt}")
 print("wrote", *sorted(p.name for p in OUT.glob("*.svg")))

@@ -26,7 +26,7 @@ Design decisions and progress against the original plan are recorded in [PLAN.md
 
 ## Architecture
 
-The figures below zoom in one level at a time: the whole model, one block, the attention inside a block, then the layers at both ends: how token ids become vectors and back, a worked example, and the position embeddings.
+The figures below zoom in one level at a time: the whole model, one block, the attention inside a block, then the layers at both ends: how token ids become vectors and back, a worked example, the position embeddings, and where each layer attends.
 
 **Notation** used in the figures and the code (`B, T, C = x.shape` in the attention module):
 
@@ -95,6 +95,14 @@ Attention weighs tokens by how well their content matches; it has no notion of o
 - **Order is learned:** `wpe` starts as random noise. After training, neighboring positions are similar (cosine similarity 0.81 at distance 1, 0.46 at 50) and distant ones opposite (−0.32 at 200), even though the model was never told that positions are ordered.
 - **Two options** (`model.pos_emb`): `learned`, a trainable T × C table (the default, as in GPT-2), or `sinusoidal`, a fixed formula with no parameters (right).
 - **In code:** `PositionalEmbedding` in [gpt/model/embeddings.py](gpt/model/embeddings.py).
+
+### Figure 7: where each layer attends
+
+![One attention heatmap per layer, query position against key position, averaged over validation text: layer 2 is a thin diagonal band, layers 3 and 4 a wider band, and layers 1, 5 and 6 spread over the whole past](artifacts/attention_by_layer.svg)
+
+- **Sliding window:** layer 2 attends in a thin band along the diagonal; its orange line, which encloses 90% of each row's attention, hugs the diagonal. 93% of its attention lands on the last 16 tokens, on average 5 back. The band widens in layers 3 and 4.
+- **Far back:** layers 1, 5 and 6 spread over the whole past, on average 36–55 tokens back. For example, reading "…Do you want to", layer 5 puts 40% of its attention on the word "race" 21 tokens earlier, which is why the model predicts "race" (99%).
+- **Link to figure 6:** a band is what the position vectors make easy. Nearby positions have similar vectors, so a layer can learn to prefer recent tokens.
 
 ---
 
@@ -372,7 +380,7 @@ GPT-2 small itself has 124.4M parameters. The difference is the position table: 
 | [scripts/simulate.py](scripts/simulate.py) | Teacher-forced and free-running walks from the same true prompt, next to the ground truth; `--interactive` steps one token per Enter key | nothing (prints to stdout) |
 | [scripts/plot.py](scripts/plot.py) | Training curves from one or more runs' `log.csv` | `out/training_curves.html`; with `--png`, a static image |
 | [scripts/check_hf_parity.py](scripts/check_hf_parity.py) | Loads OpenAI's GPT-2 into `GPT` and compares logits, predictions, loss and greedy generation with Hugging Face | nothing (prints PASS/FAIL; exits non-zero on mismatch) |
-| [scripts/draw_diagrams.py](scripts/draw_diagrams.py) | Draws the six architecture figures (figure 6 reads the learned position table from `out/tiny/ckpt.pt`) | `artifacts/*.svg` |
+| [scripts/draw_diagrams.py](scripts/draw_diagrams.py) | Draws the seven architecture figures (figures 6 and 7 read the trained model from `out/tiny/ckpt.pt`) | `artifacts/*.svg` |
 
 Useful options:
 - **`train.py`:** `--config` (a name in `configs/` or a path), `--dry_run`, then any number of `section.key=value` overrides. Resume an interrupted run with `train.init_from=resume`. A scratch run refuses to overwrite an existing `ckpt.pt` unless you pass `train.overwrite=true`.
