@@ -70,16 +70,14 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 
 ### Figure 5: input, token ids → embeddings
 
-![Input: a token id as a one-hot vector times the token-embedding matrix picks out that token's row; in the example, "Once upon a time" becomes four ids, each id selects its row of wte and each position its row of wpe, and their sum is the input to the first block](artifacts/embed_input.svg)
+![Input: a token id as a one-hot vector times the V × C embedding matrix gives the token embedding; in the example, "Once upon a time" becomes four token ids, and each token embedding plus its position embedding is the input to the first block](artifacts/embed_input.svg)
 
 - **In code:** `GPT.forward` in [gpt/model/gpt.py](gpt/model/gpt.py), `PositionalEmbedding` in [gpt/model/embeddings.py](gpt/model/embeddings.py).
 
 ### Figure 6: output, embeddings → token ids
 
-![Output: the final vector h times the transposed token-embedding matrix gives one score per token; in the example, softmax turns the scores into probabilities and the most likely next token, a comma, is picked](artifacts/embed_output.svg)
+![Output: the token embedding times the transposed embedding matrix gives logits over the vocabulary; in the example, logits and softmax give the probabilities of the next token](artifacts/embed_output.svg)
 
-- **The idea:** the final vector `h (1 × C)` times `wteᵀ (C × V)` gives V scores (logits), where `logit[v] = h · wte[v]`. The token whose own vector `h` points along scores highest. This is the same `wte` as the input (the shared embedding from figure 1).
-- **Example:** softmax turns the scores into probabilities. After "Once upon a time", the trained model gives "," a probability of 0.934 and picks it.
 - **In code:** `GPT.forward` and `GPT.generate` in [gpt/model/gpt.py](gpt/model/gpt.py).
 
 ---
