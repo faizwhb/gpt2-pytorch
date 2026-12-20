@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="868" height="500" viewBox="0 0 868 500" role="img" aria-label="Teacher-forced vs. free-running">
+<title>Teacher-forced vs. free-running</title>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #0b0b0b; }
+  .t { font-size: 18px; font-weight: 600; }
+  .b { font-weight: 600; }
+  .s { font-size: 12px; fill: #52514e; }
+  .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #52514e; }
+  .mb { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; fill: #0b0b0b; }
+  .tie { fill: #6250d6; font-size: 12px; }
+  .bg { fill: #ffffff; }
+  .data { fill: #ffffff; stroke: #c3c2b7; stroke-width: 1.5; }
+  .emb { fill: #e8f1fc; stroke: #2a78d6; stroke-width: 1.5; }
+  .pos { fill: #e3f6ef; stroke: #1baf7a; stroke-width: 1.5; }
+  .att { fill: #fdeee6; stroke: #eb6834; stroke-width: 1.5; }
+  .attl { fill: #fff8f4; stroke: #eb6834; stroke-width: 1.5; }
+  .mlp { fill: #fdf3d8; stroke: #eda100; stroke-width: 1.5; }
+  .ln { fill: #f3f2ef; stroke: #898781; stroke-width: 1.5; }
+  .out { fill: #efedfb; stroke: #6250d6; stroke-width: 1.5; }
+  .blk { fill: #f6f5f2; stroke: #52514e; stroke-width: 1.5; }
+  .a { stroke: #52514e; stroke-width: 1.5; fill: none; marker-end: url(#ah); }
+  .at { stroke: #6250d6; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; marker-end: url(#aht); }
+  .res { stroke: #c3c2b7; stroke-width: 6; fill: none; stroke-linecap: round; }
+</style>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#52514e"/></marker>
+  <marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#6250d6"/></marker>
+</defs>
+
+<rect width="868" height="500" rx="12" class="bg"/>
+<text x="40" y="38" text-anchor="start" class="t">Teacher-forced vs. free-running: where does each input word come from?</text>
+<text x="40" y="60" text-anchor="start" class="s">Prompt: “Once upon a time, there was a unique bird”. Each column is one step: the model reads the input word (with everything</text>
+<text x="40" y="76" text-anchor="start" class="s">before it) and guesses the next word.</text>
+<text x="40" y="102" text-anchor="start" class="b">Teacher-forced (training)</text>
+<text x="40" y="133" text-anchor="start" class="s">input: the real text</text>
+<text x="40" y="189" text-anchor="start" class="s">model&#x27;s guess</text>
+<rect x="190" y="116" width="60" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="220.0" y="133" text-anchor="middle" class="mb">bird</text>
+<path d="M220.0,142 V170" class="a"/>
+<rect x="190" y="172" width="60" height="26" rx="5" fill="#ffffff" stroke="#0ca30c" stroke-width="1.5"/>
+<text x="220.0" y="189" text-anchor="middle" class="mb">named</text>
+<text x="220.0" y="213" text-anchor="middle" class="s" style="fill:#0ca30c;font-weight:600">✓</text>
+<rect x="262" y="116" width="60" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="292.0" y="133" text-anchor="middle" class="mb">named</text>
+<path d="M292.0,142 V170" class="a"/>
+<rect x="262" y="172" width="60" height="26" rx="5" fill="#ffffff" stroke="#0ca30c" stroke-width="1.5"/>
+<text x="292.0" y="189" text-anchor="middle" class="mb">Bob</text>
+<text x="292.0" y="213" text-anchor="middle" class="s" style="fill:#0ca30c;font-weight:600">✓</text>
+<rect x="334" y="116" width="60" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="364.0" y="133" text-anchor="middle" class="mb">Bob</text>
+<path d="M364.0,142 V170" class="a"/>
+<rect x="334" y="172" width="60" height="26" rx="5" fill="#ffffff" stroke="#d03b3b" stroke-width="1.5"/>
+<text x="364.0" y="189" text-anchor="middle" class="mb">o</text>
+<text x="364.0" y="213" text-anchor="middle" class="s" style="fill:#d03b3b;font-weight:600">✗ real: .</text>
+<rect x="406" y="116" width="60" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="436.0" y="133" text-anchor="middle" class="mb">.</text>
+<path d="M436.0,142 V170" class="a"/>
+<rect x="406" y="172" width="60" height="26" rx="5" fill="#ffffff" stroke="#0ca30c" stroke-width="1.5"/>
+<text x="436.0" y="189" text-anchor="middle" class="mb">Bob</text>
+<text x="436.0" y="213" text-anchor="middle" class="s" style="fill:#0ca30c;font-weight:600">✓</text>
+<rect x="478" y="116" width="60" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="508.0" y="133" text-anchor="middle" class="mb">Bob</text>
+<path d="M508.0,142 V170" class="a"/>
+<rect x="478" y="172" width="60" height="26" rx="5" fill="#ffffff" stroke="#0ca30c" stroke-width="1.5"/>
+<text x="508.0" y="189" text-anchor="middle" class="mb">loved</text>
+<text x="508.0" y="213" text-anchor="middle" class="s" style="fill:#0ca30c;font-weight:600">✓</text>
+<rect x="550" y="116" width="60" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="580.0" y="133" text-anchor="middle" class="mb">loved</text>
+<path d="M580.0,142 V170" class="a"/>
+<rect x="550" y="172" width="60" height="26" rx="5" fill="#ffffff" stroke="#0ca30c" stroke-width="1.5"/>
+<text x="580.0" y="189" text-anchor="middle" class="mb">to</text>
+<text x="580.0" y="213" text-anchor="middle" class="s" style="fill:#0ca30c;font-weight:600">✓</text>
+<rect x="622" y="116" width="60" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="652.0" y="133" text-anchor="middle" class="mb">to</text>
+<path d="M652.0,142 V170" class="a"/>
+<rect x="622" y="172" width="60" height="26" rx="5" fill="#ffffff" stroke="#d03b3b" stroke-width="1.5"/>
+<text x="652.0" y="189" text-anchor="middle" class="mb">fly</text>
+<text x="652.0" y="213" text-anchor="middle" class="s" style="fill:#d03b3b;font-weight:600">✗ real: race</text>
+<rect x="694" y="116" width="60" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="724.0" y="133" text-anchor="middle" class="mb">race</text>
+<path d="M724.0,142 V170" class="a"/>
+<rect x="694" y="172" width="60" height="26" rx="5" fill="#ffffff" stroke="#0ca30c" stroke-width="1.5"/>
+<text x="724.0" y="189" text-anchor="middle" class="mb">with</text>
+<text x="724.0" y="213" text-anchor="middle" class="s" style="fill:#0ca30c;font-weight:600">✓</text>
+<rect x="766" y="116" width="60" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="796.0" y="133" text-anchor="middle" class="mb">with</text>
+<path d="M796.0,142 V170" class="a"/>
+<rect x="766" y="172" width="60" height="26" rx="5" fill="#ffffff" stroke="#0ca30c" stroke-width="1.5"/>
+<text x="796.0" y="189" text-anchor="middle" class="mb">his</text>
+<text x="796.0" y="213" text-anchor="middle" class="s" style="fill:#0ca30c;font-weight:600">✓</text>
+<text x="40" y="286" text-anchor="start" class="b">Free-running (generation)</text>
+<text x="40" y="317" text-anchor="start" class="s">input: its own last guess</text>
+<text x="40" y="373" text-anchor="start" class="s">model&#x27;s guess</text>
+<rect x="190" y="300" width="60" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="220.0" y="317" text-anchor="middle" class="mb">bird</text>
+<path d="M220.0,326 V354" class="a"/>
+<rect x="190" y="356" width="60" height="26" rx="5" fill="#ffffff" stroke="#52514e" stroke-width="1.5"/>
+<text x="220.0" y="373" text-anchor="middle" class="mb">named</text>
+<path d="M246.0,360 C262.0,344 250.0,342 266.0,324" fill="none" stroke="#eb6834" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="262" y="300" width="60" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="292.0" y="317" text-anchor="middle" class="mb">named</text>
+<path d="M292.0,326 V354" class="a"/>
+<rect x="262" y="356" width="60" height="26" rx="5" fill="#ffffff" stroke="#52514e" stroke-width="1.5"/>
+<text x="292.0" y="373" text-anchor="middle" class="mb">Bob</text>
+<path d="M318.0,360 C334.0,344 322.0,342 338.0,324" fill="none" stroke="#eb6834" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="334" y="300" width="60" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="364.0" y="317" text-anchor="middle" class="mb">Bob</text>
+<path d="M364.0,326 V354" class="a"/>
+<rect x="334" y="356" width="60" height="26" rx="5" fill="#ffffff" stroke="#52514e" stroke-width="1.5"/>
+<text x="364.0" y="373" text-anchor="middle" class="mb">o</text>
+<path d="M390.0,360 C406.0,344 394.0,342 410.0,324" fill="none" stroke="#eb6834" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="406" y="300" width="60" height="26" rx="5" fill="#fdeee6" stroke="#eb6834" stroke-width="1.5"/>
+<text x="436.0" y="317" text-anchor="middle" class="mb">o</text>
+<path d="M436.0,326 V354" class="a"/>
+<rect x="406" y="356" width="60" height="26" rx="5" fill="#ffffff" stroke="#52514e" stroke-width="1.5"/>
+<text x="436.0" y="373" text-anchor="middle" class="mb">.</text>
+<path d="M462.0,360 C478.0,344 466.0,342 482.0,324" fill="none" stroke="#eb6834" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="478" y="300" width="60" height="26" rx="5" fill="#fdeee6" stroke="#eb6834" stroke-width="1.5"/>
+<text x="508.0" y="317" text-anchor="middle" class="mb">.</text>
+<path d="M508.0,326 V354" class="a"/>
+<rect x="478" y="356" width="60" height="26" rx="5" fill="#ffffff" stroke="#52514e" stroke-width="1.5"/>
+<text x="508.0" y="373" text-anchor="middle" class="mb">Bob</text>
+<path d="M534.0,360 C550.0,344 538.0,342 554.0,324" fill="none" stroke="#eb6834" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="550" y="300" width="60" height="26" rx="5" fill="#fdeee6" stroke="#eb6834" stroke-width="1.5"/>
+<text x="580.0" y="317" text-anchor="middle" class="mb">Bob</text>
+<path d="M580.0,326 V354" class="a"/>
+<rect x="550" y="356" width="60" height="26" rx="5" fill="#ffffff" stroke="#52514e" stroke-width="1.5"/>
+<text x="580.0" y="373" text-anchor="middle" class="mb">o</text>
+<path d="M606.0,360 C622.0,344 610.0,342 626.0,324" fill="none" stroke="#eb6834" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="622" y="300" width="60" height="26" rx="5" fill="#fdeee6" stroke="#eb6834" stroke-width="1.5"/>
+<text x="652.0" y="317" text-anchor="middle" class="mb">o</text>
+<path d="M652.0,326 V354" class="a"/>
+<rect x="622" y="356" width="60" height="26" rx="5" fill="#ffffff" stroke="#52514e" stroke-width="1.5"/>
+<text x="652.0" y="373" text-anchor="middle" class="mb">loved</text>
+<path d="M678.0,360 C694.0,344 682.0,342 698.0,324" fill="none" stroke="#eb6834" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="694" y="300" width="60" height="26" rx="5" fill="#fdeee6" stroke="#eb6834" stroke-width="1.5"/>
+<text x="724.0" y="317" text-anchor="middle" class="mb">loved</text>
+<path d="M724.0,326 V354" class="a"/>
+<rect x="694" y="356" width="60" height="26" rx="5" fill="#ffffff" stroke="#52514e" stroke-width="1.5"/>
+<text x="724.0" y="373" text-anchor="middle" class="mb">to</text>
+<path d="M750.0,360 C766.0,344 754.0,342 770.0,324" fill="none" stroke="#eb6834" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="766" y="300" width="60" height="26" rx="5" fill="#fdeee6" stroke="#eb6834" stroke-width="1.5"/>
+<text x="796.0" y="317" text-anchor="middle" class="mb">to</text>
+<path d="M796.0,326 V354" class="a"/>
+<rect x="766" y="356" width="60" height="26" rx="5" fill="#ffffff" stroke="#52514e" stroke-width="1.5"/>
+<text x="796.0" y="373" text-anchor="middle" class="mb">fly</text>
+<text x="40" y="418" text-anchor="start" class="s">real text</text>
+<text x="220.0" y="418" text-anchor="middle" class="m">bird</text>
+<text x="292.0" y="418" text-anchor="middle" class="m">named</text>
+<text x="364.0" y="418" text-anchor="middle" class="m">Bob</text>
+<text x="436.0" y="418" text-anchor="middle" class="m">.</text>
+<text x="508.0" y="418" text-anchor="middle" class="m">Bob</text>
+<text x="580.0" y="418" text-anchor="middle" class="m">loved</text>
+<text x="652.0" y="418" text-anchor="middle" class="m">to</text>
+<text x="724.0" y="418" text-anchor="middle" class="m">race</text>
+<text x="796.0" y="418" text-anchor="middle" class="m">with</text>
+<text x="40" y="466" text-anchor="start" class="s">Teacher-forced: 7 of 9 guesses are right, and each mistake is forgotten because the next input is the real word again.</text>
+<text x="40" y="482" text-anchor="start" class="s">Free-running: from step 4 on the model reads its own guesses (orange) and writes its own story: “named Bobo. Bobo loved to fly…”.</text>
+</svg>

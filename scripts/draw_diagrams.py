@@ -7,6 +7,7 @@
     artifacts/position_similarity.svg     how similar position vectors are: before vs. after training (--ckpt), sinusoidal for reference
     artifacts/attention_by_layer.svg      how far back each layer attends: distribution of per-prediction reach (--ckpt, data/)
     artifacts/word_importance.svg         p(correct next word) when one earlier word is replaced, row by row (--ckpt)
+    artifacts/teacher_forcing.svg         teacher-forced vs. free-running: where each input word comes from (--ckpt)
     artifacts/input_output.svg            token ids -> embeddings, and hidden state -> logits -> next token
 
 Usage: python scripts/draw_diagrams.py [--out artifacts]
@@ -625,9 +626,92 @@ def word_importance_figure(ckpt_path: Path):
     d.save("word_importance.svg")
 
 
+# ---------------------------------------------------------------------------------------------------------
+# 9. Teacher-forced vs. free-running: where each input word comes from (needs a checkpoint)
+# ---------------------------------------------------------------------------------------------------------
+WALK_TEXT = "Once upon a time, there was a unique bird named Bob. Bob loved to race with his friends."
+WALK_PROMPT, WALK_STEPS = 10, 9  # true tokens given first; guesses shown
+
+
+def teacher_forcing_figure(ckpt_path: Path):
+    import sys
+
+    import torch
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from gpt.data import load_tokenizer
+    from gpt.training.checkpoint import load_checkpoint, model_from_checkpoint
+
+    model = model_from_checkpoint(load_checkpoint(ckpt_path)).eval()
+    tok = load_tokenizer()
+    ids, P, N = tok.encode(WALK_TEXT), WALK_PROMPT, WALK_STEPS
+    with torch.no_grad():
+        forced = model(torch.tensor([ids]))[0].argmax(dim=-1).tolist()  # one pass: every position sees the real prefix
+        context, free = ids[:P], []
+        for _ in range(N):  # one token at a time, feeding back the model's own guess (greedy)
+            nxt = model(torch.tensor([context]))[0, -1].argmax().item()
+            free.append(nxt)
+            context.append(nxt)
+    w = lambda i: tok.decode([i]).strip()
+    real_next = ids[P:P + N]
+    tf_inputs, tf_guesses = ids[P - 1:P - 1 + N], [forced[P - 1 + k] for k in range(N)]
+    fr_inputs, fr_guesses = [ids[P - 1]] + free[:-1], free
+
+    COL, X0, BW, BH = 72, 190, 60, 26
+    GOOD, BAD, ORANGE = "#0ca30c", "#d03b3b", "#eb6834"
+    cx = lambda k: X0 + k * COL + BW / 2
+    d = SVG(X0 + N * COL + 30, 500, "Teacher-forced vs. free-running")
+    d.text(40, 38, "Teacher-forced vs. free-running: where does each input word come from?", "t", "start")
+    d.text(40, 60, f"Prompt: “{tok.decode(ids[:P])}”. Each column is one step: the model reads the input word (with everything", "s", "start")
+    d.text(40, 76, "before it) and guesses the next word.", "s", "start")
+
+    def box(k, y, word, fill, stroke):
+        d.add(f'<rect x="{X0 + k * COL}" y="{y}" width="{BW}" height="{BH}" rx="5" fill="{fill}" stroke="{stroke}" stroke-width="1.5"/>')
+        d.text(cx(k), y + 17, word, "mb")
+
+    # --- teacher-forced
+    y1 = 116
+    d.text(40, y1 - 14, "Teacher-forced (training)", "b", "start")
+    d.text(40, y1 + 17, "input: the real text", "s", "start")
+    d.text(40, y1 + 73, "model's guess", "s", "start")
+    for k in range(N):
+        box(k, y1, w(tf_inputs[k]), "#f3f2ef", "#c3c2b7")
+        d.path(f"M{cx(k)},{y1 + BH} V{y1 + 54}")
+        ok = tf_guesses[k] == real_next[k]
+        box(k, y1 + 56, w(tf_guesses[k]), "#ffffff", GOOD if ok else BAD)
+        d.text(cx(k), y1 + 56 + BH + 15, "✓" if ok else f"✗ real: {w(real_next[k])}", "s", "middle",
+               f' style="fill:{GOOD if ok else BAD};font-weight:600"')
+    tf_right = sum(tf_guesses[k] == real_next[k] for k in range(N))
+
+    # --- free-running
+    y2 = 300
+    d.text(40, y2 - 14, "Free-running (generation)", "b", "start")
+    d.text(40, y2 + 17, "input: its own last guess", "s", "start")
+    d.text(40, y2 + 73, "model's guess", "s", "start")
+    real_inputs = ids[P - 1:P - 1 + N]
+    for k in range(N):
+        off = fr_inputs[k] != real_inputs[k]  # the input is no longer the real text
+        box(k, y2, w(fr_inputs[k]), "#fdeee6" if off else "#f3f2ef", ORANGE if off else "#c3c2b7")
+        d.path(f"M{cx(k)},{y2 + BH} V{y2 + 54}")
+        box(k, y2 + 56, w(fr_guesses[k]), "#ffffff", "#52514e")
+        if k + 1 < N:  # the guess becomes the next input
+            d.add(f'<path d="M{cx(k) + BW / 2 - 4},{y2 + 60} C{cx(k) + COL / 2 + 6},{y2 + 44} {cx(k) + COL / 2 - 6},{y2 + 42} '
+                  f'{cx(k + 1) - BW / 2 + 4},{y2 + BH - 2}" fill="none" stroke="{ORANGE}" stroke-width="1.5" marker-end="url(#ah)"/>')
+    d.text(40, y2 + 118, "real text", "s", "start")
+    for k in range(N):
+        d.text(cx(k), y2 + 118, w(real_inputs[k]), "m")
+    first_off = next((k for k in range(N) if fr_inputs[k] != real_inputs[k]), N)
+
+    d.text(40, 466, f"Teacher-forced: {tf_right} of {N} guesses are right, and each mistake is forgotten because the next input is the real word again.", "s", "start")
+    d.text(40, 482, f"Free-running: from step {first_off + 1} on the model reads its own guesses (orange) and writes its own story: "
+                    f"“{tok.decode(free).strip()}…”.", "s", "start")
+    d.save("teacher_forcing.svg")
+
+
 if Path(ARGS.ckpt).exists():
     position_similarity_figure(Path(ARGS.ckpt))
     word_importance_figure(Path(ARGS.ckpt))
+    teacher_forcing_figure(Path(ARGS.ckpt))
     data_dir = Path(__file__).resolve().parents[1] / "data" / "tinystories"
     if (data_dir / "val.bin").exists():
         attention_by_layer_figure(Path(ARGS.ckpt), data_dir)

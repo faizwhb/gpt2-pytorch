@@ -163,34 +163,15 @@ A sample from the final checkpoint (prompt "Once upon a time"):
 
 The grammar and story structure are right; what's still weak is keeping the plot consistent over longer stretches.
 
-### Looking inside the predictions
+### Teacher-forced vs. free-running
 
-**Walk through a story.** `scripts/inference.py --mode walk` takes a validation story and, at each position, shows the model's top guesses next to the true next token, with the probability and rank it gave the true token (`*` = the true token was its top guess):
+A model can be run on a known story in two ways, which differ in where each input word comes from:
 
-```
- pos |    prefix (last 25 chars) | target       | p(target) |  rank | top-3 predictions
-  10 | e was a unique bird named |  Bob         |     0.377 |    1* |  Bob:0.38   Blue:0.18   Tim:0.09
-  15 | d named Bob. Bob loved to |  race        |     0.002 |   48  |  fly:0.29   sing:0.14   soar:0.11
-  37 | squirrel, "Do you want to |  race        |     0.992 |    1* |  race:0.99   play:0.00   see:0.00
-tokens: 44  loss: 0.7462  ppl: 2.1089  top1_acc: 0.8182  top3_acc: 0.9318
-```
+![Two rows of steps for the same prompt: teacher-forced, where every input is the real text and the model's guesses are checked against it, and free-running, where every input is the model's own previous guess, so after one wrong guess it continues its own story](artifacts/teacher_forcing.svg)
 
-The model is nearly certain of stock phrases and of words it has already seen in the story ("race" at position 37, after "loved to race" earlier). It misses genuinely surprising content words ("race" at position 15).
-
-**Teacher-forced vs. free-running.** `scripts/simulate.py` runs two walks from the same true prompt:
-- **Teacher-forced:** at every step the model sees the *true* prefix. This is what the training loss measures.
-- **Free-running:** the model continues from its *own* guesses, as in generation.
-
-```
-GROUND TRUTH:    ...a unique bird[ named Bob. Bob loved to race with his friends. One day, he asked his friend, Sam the squirrel, ...]
-TEACHER-FORCED:  ...a unique bird[ named Bobo Bob loved to fly with his friends. They day, Bob saw his friend, a the squirrel, ...]
-FREE-RUNNING:    ...a unique bird[ named Bobo. Bobo loved to fly high in the sky. One day, Bobo saw a big tree with a lot of fruit. He]
-
-teacher-forced: 80% of 30 guesses correct | loss 0.785 | ppl 2.19
-free-running:   matched the ground truth for 2 tokens before diverging | 7% of positions match overall
-```
-
-80% of the teacher-forced guesses are right, but one wrong token ("Bob" + "o") sends the free-running walk into a different story of its own, which is still coherent. A low training loss means good next-token guesses given the true text, not that the model will reproduce that text.
+- **Teacher-forced (how training works):** the input is always the real text. A wrong guess is forgotten, because the next input is the real word again, and the training loss is measured this way.
+- **Free-running (how generation works):** the input is the model's own previous guess. After one "wrong" guess ("Bob" + "o"), it reads its own "Bobo" and writes a different, still sensible story.
+- **So:** a low loss means good guesses given the real text, not that the model reproduces that text when writing on its own; there are many good continuations. `scripts/simulate.py` runs both walks on any story.
 
 ---
 
@@ -213,7 +194,7 @@ The 4× smaller model wins because it specialized in children's stories; on ordi
 
 ### The same story through both models
 
-`scripts/simulate.py` accepts `--ckpt hf:gpt2`, which runs OpenAI's GPT-2 through this project's own model class. Here is the story from [Looking inside the predictions](#looking-inside-the-predictions), with the same 10-token prompt given to both models:
+`scripts/simulate.py` accepts `--ckpt hf:gpt2`, which runs OpenAI's GPT-2 through this project's own model class. Here is the story from [Teacher-forced vs. free-running](#teacher-forced-vs-free-running), with the same 10-token prompt given to both models:
 
 ```bash
 python scripts/simulate.py --seed 0 --prompt_tokens 10 --steps 30                   # tiny
