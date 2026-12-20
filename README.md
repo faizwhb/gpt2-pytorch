@@ -192,34 +192,9 @@ OpenAI's GPT-2 was trained on **WebText**, about 40 GB of web pages, and **never
 
 ### The same story through both models
 
-`scripts/simulate.py` accepts `--ckpt hf:gpt2`, which runs OpenAI's GPT-2 through this project's own model class. Here is the story from [Teacher-forced vs. free-running](#teacher-forced-vs-free-running), with the same 10-token prompt given to both models:
+![The same story given to tiny and to OpenAI's GPT-2, teacher-forced: each model reads the real text and guesses each next word, and wrong guesses are marked with the real word](artifacts/tiny_vs_gpt2.svg)
 
-```bash
-python scripts/simulate.py --seed 0 --prompt_tokens 10 --steps 30                   # tiny
-python scripts/simulate.py --seed 0 --prompt_tokens 10 --steps 30 --ckpt hf:gpt2    # OpenAI GPT-2
-```
-
-| | `tiny` (30M, TinyStories) | GPT-2 (124M, WebText) |
-|---|---|---|
-| Teacher-forced: correct next-token guesses | **80%** of 30 | 47% of 30 |
-| Teacher-forced: loss on this story | **0.785** (perplexity 2.19) | 2.832 (perplexity 16.98) |
-| Free-running: tokens matching the ground truth before diverging | 2 | 0 |
-
-The prompt is "Once upon a time, there was a unique bird", and the predicted part is in brackets:
-
-```
-GROUND TRUTH           …a unique bird[ named Bob. Bob loved to race with his friends. One day, he asked his friend, Sam the squirrel, "Do you want to race with]
-
-tiny, teacher-forced   …a unique bird[ named Bobo Bob loved to fly with his friends. They day, Bob saw his friend, a the squirrel, "Do you want to race with]
-GPT-2, teacher-forced  …a unique bird[ that ". He was to fly, his friends and He day, Bob was his friend, ", bird, toWhat you want to go with]
-
-tiny, free-running     …a unique bird[ named Bobo. Bobo loved to fly high in the sky. One day, Bobo saw a big tree with a lot of fruit. He]
-GPT-2, free-running    …a unique bird[ that was able to fly through the air. It was called the "Flying Bird". ⏎⏎ The Flying Bird was a bird that was able to fly]
-```
-
-- **Teacher-forced:** `tiny` knows how these stories go. It expects "named" after "a unique bird" and then a name, and predicts "race" once racing has been mentioned. GPT-2's guesses fit web text better than children's stories ("that …"), so it gets fewer right.
-- **Free-running:** both continue fluently, but in their own styles. `tiny` writes a TinyStories-style plot ("One day, Bobo saw…"). GPT-2 writes like an encyclopedia entry ("It was called the "Flying Bird"") and starts repeating itself, a common failure of greedy decoding.
-- **Takeaway:** the loss gap from the table above shows up directly in the text each model produces.
+Both models read the same real story (teacher-forced) and guess each next word; a ✗ marks a wrong guess and shows the real word. `scripts/simulate.py --ckpt hf:gpt2` runs OpenAI's GPT-2 through this project's model class on any story.
 
 ---
 

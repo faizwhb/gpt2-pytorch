@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="992" height="330" viewBox="0 0 992 330" role="img" aria-label="The same story through tiny and GPT-2">
+<title>The same story through tiny and GPT-2</title>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #0b0b0b; }
+  .t { font-size: 18px; font-weight: 600; }
+  .b { font-weight: 600; }
+  .s { font-size: 12px; fill: #52514e; }
+  .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #52514e; }
+  .mb { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; fill: #0b0b0b; }
+  .tie { fill: #6250d6; font-size: 12px; }
+  .bg { fill: #ffffff; }
+  .data { fill: #ffffff; stroke: #c3c2b7; stroke-width: 1.5; }
+  .emb { fill: #e8f1fc; stroke: #2a78d6; stroke-width: 1.5; }
+  .pos { fill: #e3f6ef; stroke: #1baf7a; stroke-width: 1.5; }
+  .att { fill: #fdeee6; stroke: #eb6834; stroke-width: 1.5; }
+  .attl { fill: #fff8f4; stroke: #eb6834; stroke-width: 1.5; }
+  .mlp { fill: #fdf3d8; stroke: #eda100; stroke-width: 1.5; }
+  .ln { fill: #f3f2ef; stroke: #898781; stroke-width: 1.5; }
+  .out { fill: #efedfb; stroke: #6250d6; stroke-width: 1.5; }
+  .blk { fill: #f6f5f2; stroke: #52514e; stroke-width: 1.5; }
+  .a { stroke: #52514e; stroke-width: 1.5; fill: none; marker-end: url(#ah); }
+  .at { stroke: #6250d6; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; marker-end: url(#aht); }
+  .res { stroke: #c3c2b7; stroke-width: 6; fill: none; stroke-linecap: round; }
+</style>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#52514e"/></marker>
+  <marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#6250d6"/></marker>
+</defs>
+
+<rect width="992" height="330" rx="12" class="bg"/>
+<text x="40" y="38" text-anchor="start" class="t">The same story through both models, teacher-forced</text>
+<text x="40" y="60" text-anchor="start" class="s">Prompt: “Once upon a time, there was a unique bird”. Both models read the real text and guess each next word.</text>
+<text x="40" y="113" text-anchor="start" class="s">input: the real text</text>
+<rect x="170" y="96" width="64" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="202.0" y="113" text-anchor="middle" class="mb">bird</text>
+<rect x="242" y="96" width="64" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="274.0" y="113" text-anchor="middle" class="mb">named</text>
+<rect x="314" y="96" width="64" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="346.0" y="113" text-anchor="middle" class="mb">Bob</text>
+<rect x="386" y="96" width="64" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="418.0" y="113" text-anchor="middle" class="mb">.</text>
+<rect x="458" y="96" width="64" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="490.0" y="113" text-anchor="middle" class="mb">Bob</text>
+<rect x="530" y="96" width="64" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="562.0" y="113" text-anchor="middle" class="mb">loved</text>
+<rect x="602" y="96" width="64" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="634.0" y="113" text-anchor="middle" class="mb">to</text>
+<rect x="674" y="96" width="64" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="706.0" y="113" text-anchor="middle" class="mb">race</text>
+<rect x="746" y="96" width="64" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="778.0" y="113" text-anchor="middle" class="mb">with</text>
+<rect x="818" y="96" width="64" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="850.0" y="113" text-anchor="middle" class="mb">his</text>
+<rect x="890" y="96" width="64" height="26" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="922.0" y="113" text-anchor="middle" class="mb">friends</text>
+<text x="40" y="173" text-anchor="start" class="b">tiny&#x27;s guess</text>
+<rect x="170" y="156" width="64" height="26" rx="5" fill="#ffffff" stroke="#0ca30c" stroke-width="1.5"/>
+<text x="202.0" y="173" text-anchor="middle" class="mb">named</text>
+<text x="202.0" y="197" text-anchor="middle" class="s" style="fill:#0ca30c;font-weight:600;font-size:11px">✓</text>
+<rect x="242" y="156" width="64" height="26" rx="5" fill="#ffffff" stroke="#0ca30c" stroke-width="1.5"/>
+<text x="274.0" y="173" text-anchor="middle" class="mb">Bob</text>
+<text x="274.0" y="197" text-anchor="middle" class="s" style="fill:#0ca30c;font-weight:600;font-size:11px">✓</text>
+<rect x="314" y="156" width="64" height="26" rx="5" fill="#ffffff" stroke="#d03b3b" stroke-width="1.5"/>
+<text x="346.0" y="173" text-anchor="middle" class="mb">o</text>
+<text x="346.0" y="197" text-anchor="middle" class="s" style="fill:#d03b3b;font-weight:600;font-size:11px">✗ .</text>
+<rect x="386" y="156" width="64" height="26" rx="5" fill="#ffffff" stroke="#0ca30c" stroke-width="1.5"/>
+<text x="418.0" y="173" text-anchor="middle" class="mb">Bob</text>
+<text x="418.0" y="197" text-anchor="middle" class="s" style="fill:#0ca30c;font-weight:600;font-size:11px">✓</text>
+<rect x="458" y="156" width="64" height="26" rx="5" fill="#ffffff" stroke="#0ca30c" stroke-width="1.5"/>
+<text x="490.0" y="173" text-anchor="middle" class="mb">loved</text>
+<text x="490.0" y="197" text-anchor="middle" class="s" style="fill:#0ca30c;font-weight:600;font-size:11px">✓</text>
+<rect x="530" y="156" width="64" height="26" rx="5" fill="#ffffff" stroke="#0ca30c" stroke-width="1.5"/>
+<text x="562.0" y="173" text-anchor="middle" class="mb">to</text>
+<text x="562.0" y="197" text-anchor="middle" class="s" style="fill:#0ca30c;font-weight:600;font-size:11px">✓</text>
+<rect x="602" y="156" width="64" height="26" rx="5" fill="#ffffff" stroke="#d03b3b" stroke-width="1.5"/>
+<text x="634.0" y="173" text-anchor="middle" class="mb">fly</text>
+<text x="634.0" y="197" text-anchor="middle" class="s" style="fill:#d03b3b;font-weight:600;font-size:11px">✗ race</text>
+<rect x="674" y="156" width="64" height="26" rx="5" fill="#ffffff" stroke="#0ca30c" stroke-width="1.5"/>
+<text x="706.0" y="173" text-anchor="middle" class="mb">with</text>
+<text x="706.0" y="197" text-anchor="middle" class="s" style="fill:#0ca30c;font-weight:600;font-size:11px">✓</text>
+<rect x="746" y="156" width="64" height="26" rx="5" fill="#ffffff" stroke="#0ca30c" stroke-width="1.5"/>
+<text x="778.0" y="173" text-anchor="middle" class="mb">his</text>
+<text x="778.0" y="197" text-anchor="middle" class="s" style="fill:#0ca30c;font-weight:600;font-size:11px">✓</text>
+<rect x="818" y="156" width="64" height="26" rx="5" fill="#ffffff" stroke="#0ca30c" stroke-width="1.5"/>
+<text x="850.0" y="173" text-anchor="middle" class="mb">friends</text>
+<text x="850.0" y="197" text-anchor="middle" class="s" style="fill:#0ca30c;font-weight:600;font-size:11px">✓</text>
+<rect x="890" y="156" width="64" height="26" rx="5" fill="#ffffff" stroke="#0ca30c" stroke-width="1.5"/>
+<text x="922.0" y="173" text-anchor="middle" class="mb">.</text>
+<text x="922.0" y="197" text-anchor="middle" class="s" style="fill:#0ca30c;font-weight:600;font-size:11px">✓</text>
+<text x="40" y="249" text-anchor="start" class="b">GPT-2&#x27;s guess</text>
+<rect x="170" y="232" width="64" height="26" rx="5" fill="#ffffff" stroke="#d03b3b" stroke-width="1.5"/>
+<text x="202.0" y="249" text-anchor="middle" class="mb">that</text>
+<text x="202.0" y="273" text-anchor="middle" class="s" style="fill:#d03b3b;font-weight:600;font-size:11px">✗ named</text>
+<rect x="242" y="232" width="64" height="26" rx="5" fill="#ffffff" stroke="#d03b3b" stroke-width="1.5"/>
+<text x="274.0" y="249" text-anchor="middle" class="mb">&quot;</text>
+<text x="274.0" y="273" text-anchor="middle" class="s" style="fill:#d03b3b;font-weight:600;font-size:11px">✗ Bob</text>
+<rect x="314" y="232" width="64" height="26" rx="5" fill="#ffffff" stroke="#0ca30c" stroke-width="1.5"/>
+<text x="346.0" y="249" text-anchor="middle" class="mb">.</text>
+<text x="346.0" y="273" text-anchor="middle" class="s" style="fill:#0ca30c;font-weight:600;font-size:11px">✓</text>
+<rect x="386" y="232" width="64" height="26" rx="5" fill="#ffffff" stroke="#d03b3b" stroke-width="1.5"/>
+<text x="418.0" y="249" text-anchor="middle" class="mb">He</text>
+<text x="418.0" y="273" text-anchor="middle" class="s" style="fill:#d03b3b;font-weight:600;font-size:11px">✗ Bob</text>
+<rect x="458" y="232" width="64" height="26" rx="5" fill="#ffffff" stroke="#d03b3b" stroke-width="1.5"/>
+<text x="490.0" y="249" text-anchor="middle" class="mb">was</text>
+<text x="490.0" y="273" text-anchor="middle" class="s" style="fill:#d03b3b;font-weight:600;font-size:11px">✗ loved</text>
+<rect x="530" y="232" width="64" height="26" rx="5" fill="#ffffff" stroke="#0ca30c" stroke-width="1.5"/>
+<text x="562.0" y="249" text-anchor="middle" class="mb">to</text>
+<text x="562.0" y="273" text-anchor="middle" class="s" style="fill:#0ca30c;font-weight:600;font-size:11px">✓</text>
+<rect x="602" y="232" width="64" height="26" rx="5" fill="#ffffff" stroke="#d03b3b" stroke-width="1.5"/>
+<text x="634.0" y="249" text-anchor="middle" class="mb">fly</text>
+<text x="634.0" y="273" text-anchor="middle" class="s" style="fill:#d03b3b;font-weight:600;font-size:11px">✗ race</text>
+<rect x="674" y="232" width="64" height="26" rx="5" fill="#ffffff" stroke="#d03b3b" stroke-width="1.5"/>
+<text x="706.0" y="249" text-anchor="middle" class="mb">,</text>
+<text x="706.0" y="273" text-anchor="middle" class="s" style="fill:#d03b3b;font-weight:600;font-size:11px">✗ with</text>
+<rect x="746" y="232" width="64" height="26" rx="5" fill="#ffffff" stroke="#0ca30c" stroke-width="1.5"/>
+<text x="778.0" y="249" text-anchor="middle" class="mb">his</text>
+<text x="778.0" y="273" text-anchor="middle" class="s" style="fill:#0ca30c;font-weight:600;font-size:11px">✓</text>
+<rect x="818" y="232" width="64" height="26" rx="5" fill="#ffffff" stroke="#0ca30c" stroke-width="1.5"/>
+<text x="850.0" y="249" text-anchor="middle" class="mb">friends</text>
+<text x="850.0" y="273" text-anchor="middle" class="s" style="fill:#0ca30c;font-weight:600;font-size:11px">✓</text>
+<rect x="890" y="232" width="64" height="26" rx="5" fill="#ffffff" stroke="#d03b3b" stroke-width="1.5"/>
+<text x="922.0" y="249" text-anchor="middle" class="mb">and</text>
+<text x="922.0" y="273" text-anchor="middle" class="s" style="fill:#d03b3b;font-weight:600;font-size:11px">✗ .</text>
+<text x="40" y="312" text-anchor="start" class="s">✗ shows the real next word. tiny was trained on TinyStories; OpenAI&#x27;s GPT-2 on WebText, which has no TinyStories.</text>
+</svg>

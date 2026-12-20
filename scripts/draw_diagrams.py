@@ -8,6 +8,7 @@
     artifacts/attention_by_layer.svg      how far back each layer attends: distribution of per-prediction reach (--ckpt, data/)
     artifacts/word_importance.svg         p(correct next word) when one earlier word is replaced, row by row (--ckpt)
     artifacts/teacher_forcing.svg         teacher-forced vs. free-running: where each input word comes from (--ckpt)
+    artifacts/tiny_vs_gpt2.svg            the same story, teacher-forced, through tiny and OpenAI's GPT-2 (--ckpt, HF)
     artifacts/input_output.svg            token ids -> embeddings, and hidden state -> logits -> next token
 
 Usage: python scripts/draw_diagrams.py [--out artifacts]
@@ -681,7 +682,6 @@ def teacher_forcing_figure(ckpt_path: Path):
         box(k, y1 + 56, w(tf_guesses[k]), "#ffffff", GOOD if ok else BAD)
         d.text(cx(k), y1 + 56 + BH + 15, "✓" if ok else f"✗ real: {w(real_next[k])}", "s", "middle",
                f' style="fill:{GOOD if ok else BAD};font-weight:600"')
-    tf_right = sum(tf_guesses[k] == real_next[k] for k in range(N))
 
     # --- free-running
     y2 = 300
@@ -702,16 +702,70 @@ def teacher_forcing_figure(ckpt_path: Path):
         d.text(cx(k), y2 + 118, w(real_inputs[k]), "m")
     first_off = next((k for k in range(N) if fr_inputs[k] != real_inputs[k]), N)
 
-    d.text(40, 466, f"Teacher-forced: {tf_right} of {N} guesses are right, and each mistake is forgotten because the next input is the real word again.", "s", "start")
+    d.text(40, 466, "Teacher-forced: each mistake is forgotten, because the next input is the real word again.", "s", "start")
     d.text(40, 482, f"Free-running: from step {first_off + 1} on the model reads its own guesses (orange) and writes its own story: "
                     f"“{tok.decode(free).strip()}…”.", "s", "start")
     d.save("teacher_forcing.svg")
+
+
+# ---------------------------------------------------------------------------------------------------------
+# 10. The same story, teacher-forced, through tiny and OpenAI's GPT-2 (needs a checkpoint and GPT-2's weights)
+# ---------------------------------------------------------------------------------------------------------
+def tiny_vs_gpt2_figure(ckpt_path: Path):
+    import sys
+
+    import torch
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from gpt.data import load_tokenizer
+    from gpt.model.pretrained import load_hf_gpt2
+    from gpt.training.checkpoint import load_checkpoint, model_from_checkpoint
+
+    tok = load_tokenizer()
+    ids, P = tok.encode(WALK_TEXT), WALK_PROMPT
+    N = len(ids) - P
+    models = [("tiny", model_from_checkpoint(load_checkpoint(ckpt_path)).eval()), ("GPT-2", load_hf_gpt2("gpt2"))]
+    guesses = {}
+    for name, model in models:
+        with torch.no_grad():
+            pred = model(torch.tensor([ids]))[0].argmax(dim=-1).tolist()  # teacher-forced: one pass over the real text
+        guesses[name] = [pred[P - 1 + k] for k in range(N)]
+    w = lambda i: tok.decode([i]).strip()
+    real_next, inputs = ids[P:], ids[P - 1:-1]
+
+    COL, X0, BW, BH = 72, 170, 64, 26
+    GOOD, BAD = "#0ca30c", "#d03b3b"
+    cx = lambda k: X0 + k * COL + BW / 2
+    d = SVG(X0 + N * COL + 30, 330, "The same story through tiny and GPT-2")
+    d.text(40, 38, "The same story through both models, teacher-forced", "t", "start")
+    d.text(40, 60, f"Prompt: “{tok.decode(ids[:P])}”. Both models read the real text and guess each next word.", "s", "start")
+    y = 96
+    d.text(40, y + 17, "input: the real text", "s", "start")
+    for k in range(N):
+        d.add(f'<rect x="{X0 + k * COL}" y="{y}" width="{BW}" height="{BH}" rx="5" fill="#f3f2ef" stroke="#c3c2b7" stroke-width="1.5"/>')
+        d.text(cx(k), y + 17, w(inputs[k]), "mb")
+    for r, (name, _) in enumerate(models):
+        yy = y + 60 + r * 76
+        d.text(40, yy + 17, f"{name}'s guess", "b", "start")
+        for k in range(N):
+            ok = guesses[name][k] == real_next[k]
+            d.add(f'<rect x="{X0 + k * COL}" y="{yy}" width="{BW}" height="{BH}" rx="5" fill="#ffffff" '
+                  f'stroke="{GOOD if ok else BAD}" stroke-width="1.5"/>')
+            d.text(cx(k), yy + 17, w(guesses[name][k]), "mb")
+            d.text(cx(k), yy + BH + 15, "✓" if ok else f"✗ {w(real_next[k])}", "s", "middle",
+                   f' style="fill:{GOOD if ok else BAD};font-weight:600;font-size:11px"')
+    d.text(40, 312, "✗ shows the real next word. tiny was trained on TinyStories; OpenAI's GPT-2 on WebText, which has no TinyStories.", "s", "start")
+    d.save("tiny_vs_gpt2.svg")
 
 
 if Path(ARGS.ckpt).exists():
     position_similarity_figure(Path(ARGS.ckpt))
     word_importance_figure(Path(ARGS.ckpt))
     teacher_forcing_figure(Path(ARGS.ckpt))
+    try:
+        tiny_vs_gpt2_figure(Path(ARGS.ckpt))
+    except OSError as e:  # GPT-2's weights not downloaded and no network
+        print(f"skipped tiny_vs_gpt2.svg: could not load OpenAI's GPT-2 ({e})")
     data_dir = Path(__file__).resolve().parents[1] / "data" / "tinystories"
     if (data_dir / "val.bin").exists():
         attention_by_layer_figure(Path(ARGS.ckpt), data_dir)
