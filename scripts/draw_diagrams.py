@@ -3,17 +3,18 @@
     artifacts/architecture_overview.svg   the whole model: embeddings -> N blocks on the residual stream -> output head
     artifacts/transformer_block.svg       one block: ln_1 -> attention -> add, ln_2 -> MLP -> add
     artifacts/attention.svg               multi-head causal self-attention, step by step with tensor shapes
-    artifacts/embedding_matrix.svg        token ids -> vectors (one-hot x wte) and back (h x wte^T), one shared matrix
+    artifacts/causal_mask.svg             the causal mask on one real head: scores -> future set to -inf -> softmax (--ckpt)
+    artifacts/embed_input.svg             input: token ids -> embeddings (one-hot x wte, then a worked example)
+    artifacts/embed_output.svg            output: embeddings -> token ids (h x wte^T, then a worked example)
     artifacts/position_similarity.svg     how similar position vectors are: before vs. after training (--ckpt), sinusoidal for reference
     artifacts/attention_by_layer.svg      how far back each layer attends: distribution of per-prediction reach (--ckpt, data/)
     artifacts/word_importance.svg         p(correct next word) when one earlier word is replaced, row by row (--ckpt)
     artifacts/teacher_forcing.svg         teacher-forced vs. free-running: where each input word comes from (--ckpt)
     artifacts/tiny_vs_gpt2.svg            the same story, teacher-forced, through tiny and OpenAI's GPT-2 (--ckpt, HF)
-    artifacts/input_output.svg            token ids -> embeddings, and hidden state -> logits -> next token
 
 Usage: python scripts/draw_diagrams.py [--out artifacts]
-Dimensions are shown as symbols (B, T, C, N, nh, hd, V). The worked example in input_output.svg
-(token ids, logit, probabilities) comes from the trained tiny model.
+Dimensions are shown as symbols (B, T, C, N, nh, hd, V). The worked examples in embed_input.svg and embed_output.svg
+(token ids, probabilities) come from the trained tiny model.
 """
 
 import argparse
@@ -241,15 +242,15 @@ d.text(450, 970, "back to the residual stream:  x = x + attn(ln_1(x))", "", "mid
 d.save("attention.svg")
 
 # ---------------------------------------------------------------------------------------------------------
-# 4. Token ids <-> vectors: one matrix used both ways
+# 5. Input: token ids -> embeddings      6. Output: embeddings -> token ids
+#    each: the idea as a matrix product (top), then a worked example from the trained tiny model (bottom)
 # ---------------------------------------------------------------------------------------------------------
-d = SVG(920, 680, "Token ids to vectors and back with one matrix")
-d.text(40, 38, "Token ids ↔ vectors: one matrix, used both ways", "t", "start")
-d.text(40, 60, "wte is a V × C matrix whose row v is the vector of token v. Both the lookup at the input and the scoring", "s", "start")
-d.text(40, 76, "at the output are multiplications with this same matrix.", "s", "start")
-CS = 14  # cell size
+CS = 14  # matrix cell size
 LIGHT, BLUE, VIOLET = "#e8f1fc", "#2a78d6", "#6250d6"
 ROW_PATTERN = [0.9, 0.35, 0.7, 0.2, 0.8, 0.5]  # the highlighted token's C numbers (as shades)
+STRIP_BLUE = [0.85, 0.25, 0.55, 0.15, 0.7, 0.35, 0.9, 0.45]
+STRIP_GREEN = [0.3, 0.75, 0.2, 0.6, 0.45, 0.85, 0.25, 0.5]
+STRIP_GRAY = [0.6, 0.4, 0.7, 0.25, 0.65, 0.5, 0.8, 0.35]
 
 
 def cell(x, y, fill, opacity=1.0, stroke="#ffffff"):
@@ -257,8 +258,24 @@ def cell(x, y, fill, opacity=1.0, stroke="#ffffff"):
           f'stroke="{stroke}" stroke-width="1"/>')
 
 
-# ---- input: one-hot(id) x wte = wte[id]
-d.text(40, 112, "Input: token id → vector", "b", "start")
+def strip(cx, y, color, pattern, shift):  # a vector drawn as its first 8 numbers
+    for k in range(8):
+        a = pattern[(k + shift) % 8]
+        d.add(f'<rect x="{cx - 64 + k * 16}" y="{y}" width="15" height="16" rx="2" fill="{color}" fill-opacity="{a:.2f}"/>')
+
+
+def shifted(dy):  # draw the next part dy pixels lower
+    d.add(f'<g transform="translate(0,{dy})">')
+
+
+# ---- figure 5: input
+d = SVG(1040, 700, "Input: token ids to embeddings")
+d.text(40, 38, "Input: token ids → embeddings", "t", "start")
+d.text(40, 60, "wte is a V × C matrix whose row v is the vector of token v (the same matrix the output uses, figure 6);", "s", "start")
+d.text(40, 76, "wpe is a T × C matrix with one row per position.", "s", "start")
+
+d.text(40, 112, "The idea: a lookup is a one-hot vector times wte", "b", "start")
+shifted(28)  # leave room under the heading for the matrix label
 ID, Y0 = 5, 200  # index of the token's 1 in the one-hot vector; y of its row
 for k in range(14):
     x = 80 + k * CS
@@ -271,24 +288,51 @@ d.text(298, Y0 + 12, "×", "b")
 MX, MY = 320, Y0 - ID * CS  # wte drawn so that row ID lines up with the one-hot vector
 for r in range(14):
     for c in range(6):
-        if r == ID:
-            cell(MX + c * CS, MY + r * CS, BLUE, ROW_PATTERN[c])
-        else:
-            cell(MX + c * CS, MY + r * CS, BLUE, 0.12)
+        cell(MX + c * CS, MY + r * CS, BLUE, ROW_PATTERN[c] if r == ID else 0.12)
 d.text(MX + 42, MY - 10, "wte", "b"); d.text(MX + 42, MY + 14 * CS + 18, "(V × C)", "m")
 d.text(426, Y0 + 12, "=", "b")
 for c in range(6):
     cell(448 + c * CS, Y0, BLUE, ROW_PATTERN[c])
 d.text(490, Y0 + 34, "wte[id]", "m"); d.text(490, Y0 + 50, "(1 × C)", "m")
-d.text(580, 176, "A one-hot vector times wte picks out", "s", "start")
-d.text(580, 192, "row id: an embedding is a lookup.", "s", "start")
-d.text(580, 214, "code: self.wte(idx) = wte[idx]", "m", "start")
+d.text(580, 192, "A one-hot vector times wte picks out row id,", "s", "start")
+d.text(580, 208, "so an embedding is just a lookup.", "s", "start")
+d.text(580, 230, "code: self.wte(idx) = wte[idx]", "m", "start")
+d.add("</g>")
 
-# divider
-d.add('<path d="M40,380 H880" stroke="#e1e0d9" stroke-width="1"/>')
+d.add('<path d="M40,400 H1000" stroke="#e1e0d9" stroke-width="1"/>')
+shifted(324)
+d.text(40, 100, "Example from the trained tiny model", "b", "start")
+d.text(322, 100, "(each vector has C numbers; only the first 8 are drawn)", "s", "start")
+d.rect(40, 118, 180, 34, "data", 6); d.text(130, 140, "“Once upon a time”")
+d.path("M220,135 H246")
+d.rect(248, 118, 140, 34, "ln", 6); d.text(318, 140, "GPT-2 BPE tokenizer", "s")
+COLS = [470, 620, 770, 920]
+TOKS = [("Once", 7454), ("␣upon", 2402), ("␣a", 257), ("␣time", 640)]
+d.path("M388,135 H408")
+for t, (cx, (tk, tid)) in enumerate(zip(COLS, TOKS)):
+    d.rect(cx - 60, 118, 120, 34, "data", 17)
+    d.add(f'<text x="{cx}" y="140" text-anchor="middle"><tspan class="b">{escape(tk)}</tspan>'
+          f'<tspan class="m" dx="6">{tid}</tspan></text>')
+    d.path(f"M{cx},152 V176")
+    d.text(cx, 190, f"wte[{tid}]", "m"); strip(cx, 196, "#2a78d6", STRIP_BLUE, t * 3)
+    d.text(cx, 237, "+", "b")
+    d.text(cx, 256, f"wpe[{t}]", "m"); strip(cx, 262, "#1baf7a", STRIP_GREEN, t * 5)
+    d.text(cx, 303, "=", "b")
+    strip(cx, 312, "#52514e", STRIP_GRAY, t * 2); d.text(cx, 346, f"x₀ at position {t}", "m")
+d.text(40, 202, "Token embedding", "b", "start"); d.text(40, 219, "row  id  of wte  (V × C)", "s", "start")
+d.text(40, 268, "Position embedding", "b", "start"); d.text(40, 285, "row  t  of wpe  (T × C)", "s", "start")
+d.text(40, 318, "Input to block 1", "b", "start"); d.text(40, 335, "x₀: (B, T, C)", "s", "start")
+d.add("</g>")
+d.save("embed_input.svg")
 
-# ---- output: h x wte^T = logits
-d.text(40, 412, "Output: vector → token id", "b", "start")
+# ---- figure 6: output
+d = SVG(1040, 630, "Output: embeddings to token ids")
+d.text(40, 38, "Output: embeddings → token ids", "t", "start")
+d.text(40, 60, "The final vector h at a position is scored against every row of wte, the same matrix as the input (figure 5);", "s", "start")
+d.text(40, 76, "softmax turns the V scores into probabilities for the next token.", "s", "start")
+
+shifted(-300)  # this part was laid out 300 px lower
+d.text(40, 412, "The idea: h times wteᵀ scores every token", "b", "start")
 WIN, Y1 = 9, 520  # column of the winning token; y of the row vectors
 H_PATTERN = [0.8, 0.3, 0.75, 0.25, 0.85, 0.45]
 for c in range(6):
@@ -307,61 +351,14 @@ for k in range(14):
     cell(456 + k * CS, Y1, VIOLET, LOGITS[k])
 d.text(456 + WIN * CS + CS / 2, Y1 - 8, "max", "s")
 d.text(554, Y1 + 34, "logits", "m"); d.text(554, Y1 + 50, "(1 × V)", "m")
-d.path(f"M{456 + 14 * CS + 8},{Y1 + 7} H{456 + 14 * CS + 34}")
-d.rect(690, Y1 - 12, 190, 38, "ln", 6); d.text(785, Y1 + 12, "softmax → pick → id", "")
-d.text(40, 636, "logit[v] = h · wte[v]: each score is the dot product of h with one token's vector, so the token whose vector h points", "s", "start")
-d.text(40, 652, "along scores highest. Greedy decoding picks it; sampling draws from the softmax probabilities.", "s", "start")
+d.text(720, 500, "logit[v] = h · wte[v]: the token whose", "s", "start")
+d.text(720, 516, "vector h points along scores highest.", "s", "start")
+d.add("</g>")
 
-# the shared matrix
-d.path(f"M{MX + 42},{MY + 14 * CS + 26} V{TY - 44} H{TX + 98} V{TY - 28}", "at")
-d.add(f'<text x="{MX + 52}" y="{TY - 50}" text-anchor="start" class="tie">'
-      'the same wte, transposed (shared)</text>')
-d.save("embedding_matrix.svg")
-
-# ---------------------------------------------------------------------------------------------------------
-# 5. Input and output layers: a worked example
-# ---------------------------------------------------------------------------------------------------------
-d = SVG(1040, 700, "Input and output layers: token ids to embeddings and back")
-d.text(40, 38, "Input and output layers: token ids → vectors → next-token probabilities", "t", "start")
-d.text(40, 60, "An example from the trained tiny model. Each vector has C numbers; only the first 8 are drawn.", "s", "start")
-
-BLUE = [0.85, 0.25, 0.55, 0.15, 0.7, 0.35, 0.9, 0.45]
-GREEN = [0.3, 0.75, 0.2, 0.6, 0.45, 0.85, 0.25, 0.5]
-GRAY = [0.6, 0.4, 0.7, 0.25, 0.65, 0.5, 0.8, 0.35]
-
-
-def strip(cx, y, color, pattern, shift):
-    for k in range(8):
-        a = pattern[(k + shift) % 8]
-        d.add(f'<rect x="{cx - 64 + k * 16}" y="{y}" width="15" height="16" rx="2" fill="{color}" fill-opacity="{a:.2f}"/>')
-
-
-d.text(40, 100, "Input", "b", "start")
-d.rect(40, 118, 180, 34, "data", 6); d.text(130, 140, "“Once upon a time”")
-d.path("M220,135 H246")
-d.rect(248, 118, 140, 34, "ln", 6); d.text(318, 140, "GPT-2 BPE tokenizer", "s")
-COLS = [470, 620, 770, 920]
-TOKS = [("Once", 7454), ("␣upon", 2402), ("␣a", 257), ("␣time", 640)]
-d.path("M388,135 H408")
-for t, (cx, (tok, tid)) in enumerate(zip(COLS, TOKS)):
-    d.rect(cx - 60, 118, 120, 34, "data", 17)
-    d.add(f'<text x="{cx}" y="140" text-anchor="middle"><tspan class="b">{escape(tok)}</tspan>'
-          f'<tspan class="m" dx="6">{tid}</tspan></text>')
-    d.path(f"M{cx},152 V176")
-    d.text(cx, 190, f"wte[{tid}]", "m"); strip(cx, 196, "#2a78d6", BLUE, t * 3)
-    d.text(cx, 237, "+", "b")
-    d.text(cx, 256, f"wpe[{t}]", "m"); strip(cx, 262, "#1baf7a", GREEN, t * 5)
-    d.text(cx, 303, "=", "b")
-    strip(cx, 312, "#52514e", GRAY, t * 2); d.text(cx, 346, f"x₀ at position {t}", "m")
-d.text(40, 202, "Token embedding", "b", "start"); d.text(40, 219, "row  id  of wte  (V × C)", "s", "start")
-d.text(40, 268, "Position embedding", "b", "start"); d.text(40, 285, "row  t  of wpe  (T × C)", "s", "start")
-d.text(40, 318, "Input to block 1", "b", "start"); d.text(40, 335, "x₀: (B, T, C)", "s", "start")
-
-# divider
-d.add('<path d="M40,380 H1000" stroke="#e1e0d9" stroke-width="1"/>')
-d.text(40, 414, "Output", "b", "start")
-d.text(98, 414, "(every position predicts the token after it; the last one gives the next token to generate)", "s", "start")
-
+d.add('<path d="M40,346 H1000" stroke="#e1e0d9" stroke-width="1"/>')
+shifted(-30)
+d.text(40, 414, "Example from the trained tiny model", "b", "start")
+d.text(322, 414, "(every position predicts the token after it; the last one gives the next token)", "s", "start")
 d.rect(40, 440, 180, 70, "data"); d.text(130, 464, "hidden state h", "b"); d.text(130, 482, "last position, after ln_f", "s")
 d.text(130, 498, "(C)", "m")
 d.path("M220,475 H246")
@@ -374,23 +371,17 @@ d.rect(714, 455, 96, 40, "ln"); d.text(762, 480, "softmax")
 d.path("M810,475 H836")
 PROBS = [("“,”", 0.934), ("“␣there”", 0.064), ("“␣in”", 0.001), ("“␣a”", 0.000)]
 d.text(838, 440, "p(next token)", "s b", "start")
-for k, (tok, p) in enumerate(PROBS):
+for k, (tk, pr) in enumerate(PROBS):
     y = 452 + k * 18
-    d.text(900, y + 11, tok, "m", "end")
-    d.add(f'<rect x="906" y="{y + 1}" width="{max(1.5, p * 80):.1f}" height="12" rx="2" fill="#6250d6"/>')
-    d.text(910 + max(1.5, p * 80), y + 11, f"{p:.3f}", "m", "start")
+    d.text(900, y + 11, tk, "m", "end")
+    d.add(f'<rect x="906" y="{y + 1}" width="{max(1.5, pr * 80):.1f}" height="12" rx="2" fill="#6250d6"/>')
+    d.text(910 + max(1.5, pr * 80), y + 11, f"{pr:.3f}", "m", "start")
 d.path("M920,526 V556")
 d.rect(560, 558, 440, 56, "data"); d.text(780, 580, "pick “,”", "b")
 d.text(780, 598, "greedy = most likely, or sample  →  decode: “Once upon a time,”", "s")
 d.text(560, 640, "…then append it and run the model again for the next token.", "s", "start")
-
-# weight tying
-d.path("M368,438 V204 H400", "at")
-d.add('<text x="384" y="335" text-anchor="middle" class="tie" transform="rotate(-90 384 335)">shared: same wte</text>')
-d.text(40, 580, "Input and output share one matrix, wte:", "s", "start")
-d.text(40, 596, "a token's input vector is also the direction", "s", "start")
-d.text(40, 612, "the model scores it with at the output.", "s", "start")
-d.save("input_output.svg")
+d.add("</g>")
+d.save("embed_output.svg")
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -757,7 +748,102 @@ def tiny_vs_gpt2_figure(ckpt_path: Path):
     d.save("tiny_vs_gpt2.svg")
 
 
+# ---------------------------------------------------------------------------------------------------------
+# 11. The causal mask: scores -> future set to -inf -> softmax (one real head; needs a checkpoint)
+# ---------------------------------------------------------------------------------------------------------
+MASK_TEXT, MASK_LAYER, MASK_HEAD = "Tom saw a big dog", 3, 5  # a head whose weights spread over several words
+
+
+def causal_mask_figure(ckpt_path: Path):
+    import math
+    import sys
+
+    import torch
+    import torch.nn.functional as F
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from gpt.data import load_tokenizer
+    from gpt.training.checkpoint import load_checkpoint, model_from_checkpoint
+
+    model = model_from_checkpoint(load_checkpoint(ckpt_path)).eval()
+    tok = load_tokenizer()
+    target = model.blocks[MASK_LAYER - 1].attn
+    kept = {}
+
+    def forward_keeping_scores(self, x):  # same math as CausalSelfAttention.forward, but keeps the raw scores
+        B, T, C = x.shape
+        q, k, v = self.c_attn(x).split(C, dim=2)
+        q, k, v = (t.view(B, T, self.n_head, self.head_dim).transpose(1, 2) for t in (q, k, v))
+        scores = (q @ k.transpose(-2, -1)) / math.sqrt(self.head_dim)
+        if self is target:
+            kept["scores"] = scores[0, MASK_HEAD - 1]
+        att = F.softmax(scores.masked_fill(~self.mask[:, :, :T, :T], float("-inf")), dim=-1)
+        return self.c_proj((att @ v).transpose(1, 2).contiguous().view(B, T, C))
+
+    for blk in model.blocks:
+        blk.attn.forward = forward_keeping_scores.__get__(blk.attn)
+    ids = tok.encode(MASK_TEXT)
+    with torch.no_grad():
+        model(torch.tensor([ids]))
+    scores = kept["scores"]
+    n = len(ids)
+    future = ~torch.tril(torch.ones(n, n, dtype=torch.bool))
+    masked = scores.masked_fill(future, float("-inf"))
+    weights = F.softmax(masked, dim=-1)
+    words = [tok.decode([i]).strip() for i in ids]
+
+    CELL, LAB, GAP, Y0 = 46, 46, 92, 148
+    MW = LAB + n * CELL
+    d = SVG(40 + 3 * MW + 2 * GAP + 10, 486, "The causal mask")
+    d.text(40, 38, "The causal mask: a word can only attend to itself and the words before it", "t", "start")
+    d.text(40, 60, f"One real attention head (layer {MASK_LAYER}, head {MASK_HEAD}) of the trained model on “{MASK_TEXT}”. "
+                   "Row = the word attending (query), column = the word attended to (key).", "s", "start")
+
+    def matrix(x0, title, subtitle, cell):
+        y0 = Y0
+        d.text(x0 + LAB, y0 - 50, title, "b", "start")
+        d.text(x0 + LAB, y0 - 33, subtitle, "s", "start")
+        for j, w in enumerate(words):
+            d.text(x0 + LAB + j * CELL + CELL / 2, y0 - 8, w, "m")
+        for i, w in enumerate(words):
+            d.text(x0 + LAB - 6, y0 + i * CELL + CELL / 2 + 4, w, "m", "end")
+            for j in range(n):
+                fill, text, ink = cell(i, j)
+                d.add(f'<rect x="{x0 + LAB + j * CELL}" y="{y0 + i * CELL}" width="{CELL - 2}" height="{CELL - 2}" rx="3" '
+                      f'fill="{fill}"/>')
+                d.text(x0 + LAB + j * CELL + CELL / 2 - 1, y0 + i * CELL + CELL / 2 + 4, text, "m", "middle",
+                       f' style="fill:{ink};font-size:12px"')
+        return y0
+
+    FUT = "#f3f2ef"  # the future: above the diagonal
+    x1, x2, x3 = 40, 40 + MW + GAP, 40 + 2 * (MW + GAP)
+    matrix(x1, "1. scores  Q Kᵀ / √hd", "every pair, including future words",
+           lambda i, j: ("#fdeee6" if future[i, j] else "#e8f1fc", f"{scores[i, j]:.1f}", "#0b0b0b"))
+    matrix(x2, "2. causal mask", "future words (above the diagonal) → −∞",
+           lambda i, j: (FUT, "−∞", "#898781") if future[i, j] else ("#e8f1fc", f"{scores[i, j]:.1f}", "#0b0b0b"))
+    matrix(x3, "3. softmax over each row", "−∞ becomes 0; each row sums to 1",
+           lambda i, j: (FUT, "0", "#898781") if future[i, j] else
+           (f"rgba(42,120,214,{0.08 + 0.92 * weights[i, j].item():.2f})", f"{weights[i, j]:.2f}",
+            "#ffffff" if weights[i, j] > 0.5 else "#0b0b0b"))
+    ymid = Y0 + n * CELL / 2
+    for xa in (x1 + MW, x2 + MW):
+        d.path(f"M{xa + 12},{ymid} H{xa + GAP - 12}")
+    # point at the example: "saw" would look at the future "dog" most
+    i_saw, j_dog = 1, n - 1
+    d.add(f'<rect x="{x1 + LAB + j_dog * CELL - 2}" y="{Y0 + i_saw * CELL - 2}" width="{CELL + 2}" height="{CELL + 2}" rx="4" '
+          'fill="none" stroke="#eb6834" stroke-width="2"/>')
+    yb = Y0 + n * CELL + 34
+    d.text(40, yb, f"Without the mask, “{words[i_saw]}” would score the future word “{words[j_dog]}” highest ({scores[i_saw, j_dog]:.1f}, outlined). "
+                   "The mask sets every future score to −∞, so after the softmax", "s", "start")
+    d.text(40, yb + 16, "its weight is exactly 0, and each row spreads its attention over the current and earlier words only: "
+                        "a lower-triangular matrix.", "s", "start")
+    d.text(40, yb + 40, "The same mask is applied in every head of every layer; in code it is one masked_fill before the softmax "
+                        "(gpt/model/attention.py).", "s", "start")
+    d.save("causal_mask.svg")
+
+
 if Path(ARGS.ckpt).exists():
+    causal_mask_figure(Path(ARGS.ckpt))
     position_similarity_figure(Path(ARGS.ckpt))
     word_importance_figure(Path(ARGS.ckpt))
     teacher_forcing_figure(Path(ARGS.ckpt))

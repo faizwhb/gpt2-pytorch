@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1062" height="486" viewBox="0 0 1062 486" role="img" aria-label="The causal mask">
+<title>The causal mask</title>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #0b0b0b; }
+  .t { font-size: 18px; font-weight: 600; }
+  .b { font-weight: 600; }
+  .s { font-size: 12px; fill: #52514e; }
+  .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #52514e; }
+  .mb { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; fill: #0b0b0b; }
+  .tie { fill: #6250d6; font-size: 12px; }
+  .bg { fill: #ffffff; }
+  .data { fill: #ffffff; stroke: #c3c2b7; stroke-width: 1.5; }
+  .emb { fill: #e8f1fc; stroke: #2a78d6; stroke-width: 1.5; }
+  .pos { fill: #e3f6ef; stroke: #1baf7a; stroke-width: 1.5; }
+  .att { fill: #fdeee6; stroke: #eb6834; stroke-width: 1.5; }
+  .attl { fill: #fff8f4; stroke: #eb6834; stroke-width: 1.5; }
+  .mlp { fill: #fdf3d8; stroke: #eda100; stroke-width: 1.5; }
+  .ln { fill: #f3f2ef; stroke: #898781; stroke-width: 1.5; }
+  .out { fill: #efedfb; stroke: #6250d6; stroke-width: 1.5; }
+  .blk { fill: #f6f5f2; stroke: #52514e; stroke-width: 1.5; }
+  .a { stroke: #52514e; stroke-width: 1.5; fill: none; marker-end: url(#ah); }
+  .at { stroke: #6250d6; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; marker-end: url(#aht); }
+  .res { stroke: #c3c2b7; stroke-width: 6; fill: none; stroke-linecap: round; }
+</style>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#52514e"/></marker>
+  <marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#6250d6"/></marker>
+</defs>
+
+<rect width="1062" height="486" rx="12" class="bg"/>
+<text x="40" y="38" text-anchor="start" class="t">The causal mask: a word can only attend to itself and the words before it</text>
+<text x="40" y="60" text-anchor="start" class="s">One real attention head (layer 3, head 5) of the trained model on “Tom saw a big dog”. Row = the word attending (query), column = the word attended to (key).</text>
+<text x="86" y="98" text-anchor="start" class="b">1. scores  Q Kᵀ / √hd</text>
+<text x="86" y="115" text-anchor="start" class="s">every pair, including future words</text>
+<text x="109.0" y="140" text-anchor="middle" class="m">Tom</text>
+<text x="155.0" y="140" text-anchor="middle" class="m">saw</text>
+<text x="201.0" y="140" text-anchor="middle" class="m">a</text>
+<text x="247.0" y="140" text-anchor="middle" class="m">big</text>
+<text x="293.0" y="140" text-anchor="middle" class="m">dog</text>
+<text x="80" y="175.0" text-anchor="end" class="m">Tom</text>
+<rect x="86" y="148" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="108.0" y="175.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">3.9</text>
+<rect x="132" y="148" width="44" height="44" rx="3" fill="#fdeee6"/>
+<text x="154.0" y="175.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">6.1</text>
+<rect x="178" y="148" width="44" height="44" rx="3" fill="#fdeee6"/>
+<text x="200.0" y="175.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">4.4</text>
+<rect x="224" y="148" width="44" height="44" rx="3" fill="#fdeee6"/>
+<text x="246.0" y="175.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">5.4</text>
+<rect x="270" y="148" width="44" height="44" rx="3" fill="#fdeee6"/>
+<text x="292.0" y="175.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">4.7</text>
+<text x="80" y="221.0" text-anchor="end" class="m">saw</text>
+<rect x="86" y="194" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="108.0" y="221.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">5.7</text>
+<rect x="132" y="194" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="154.0" y="221.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">7.2</text>
+<rect x="178" y="194" width="44" height="44" rx="3" fill="#fdeee6"/>
+<text x="200.0" y="221.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">8.1</text>
+<rect x="224" y="194" width="44" height="44" rx="3" fill="#fdeee6"/>
+<text x="246.0" y="221.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">8.1</text>
+<rect x="270" y="194" width="44" height="44" rx="3" fill="#fdeee6"/>
+<text x="292.0" y="221.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">9.1</text>
+<text x="80" y="267.0" text-anchor="end" class="m">a</text>
+<rect x="86" y="240" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="108.0" y="267.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">4.3</text>
+<rect x="132" y="240" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="154.0" y="267.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">6.1</text>
+<rect x="178" y="240" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="200.0" y="267.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">7.1</text>
+<rect x="224" y="240" width="44" height="44" rx="3" fill="#fdeee6"/>
+<text x="246.0" y="267.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">8.5</text>
+<rect x="270" y="240" width="44" height="44" rx="3" fill="#fdeee6"/>
+<text x="292.0" y="267.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">8.6</text>
+<text x="80" y="313.0" text-anchor="end" class="m">big</text>
+<rect x="86" y="286" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="108.0" y="313.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">4.3</text>
+<rect x="132" y="286" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="154.0" y="313.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">5.5</text>
+<rect x="178" y="286" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="200.0" y="313.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">6.7</text>
+<rect x="224" y="286" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="246.0" y="313.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">6.1</text>
+<rect x="270" y="286" width="44" height="44" rx="3" fill="#fdeee6"/>
+<text x="292.0" y="313.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">7.5</text>
+<text x="80" y="359.0" text-anchor="end" class="m">dog</text>
+<rect x="86" y="332" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="108.0" y="359.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">0.2</text>
+<rect x="132" y="332" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="154.0" y="359.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">2.1</text>
+<rect x="178" y="332" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="200.0" y="359.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">2.5</text>
+<rect x="224" y="332" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="246.0" y="359.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">4.2</text>
+<rect x="270" y="332" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="292.0" y="359.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">2.6</text>
+<text x="454" y="98" text-anchor="start" class="b">2. causal mask</text>
+<text x="454" y="115" text-anchor="start" class="s">future words (above the diagonal) → −∞</text>
+<text x="477.0" y="140" text-anchor="middle" class="m">Tom</text>
+<text x="523.0" y="140" text-anchor="middle" class="m">saw</text>
+<text x="569.0" y="140" text-anchor="middle" class="m">a</text>
+<text x="615.0" y="140" text-anchor="middle" class="m">big</text>
+<text x="661.0" y="140" text-anchor="middle" class="m">dog</text>
+<text x="448" y="175.0" text-anchor="end" class="m">Tom</text>
+<rect x="454" y="148" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="476.0" y="175.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">3.9</text>
+<rect x="500" y="148" width="44" height="44" rx="3" fill="#f3f2ef"/>
+<text x="522.0" y="175.0" text-anchor="middle" class="m" style="fill:#898781;font-size:12px">−∞</text>
+<rect x="546" y="148" width="44" height="44" rx="3" fill="#f3f2ef"/>
+<text x="568.0" y="175.0" text-anchor="middle" class="m" style="fill:#898781;font-size:12px">−∞</text>
+<rect x="592" y="148" width="44" height="44" rx="3" fill="#f3f2ef"/>
+<text x="614.0" y="175.0" text-anchor="middle" class="m" style="fill:#898781;font-size:12px">−∞</text>
+<rect x="638" y="148" width="44" height="44" rx="3" fill="#f3f2ef"/>
+<text x="660.0" y="175.0" text-anchor="middle" class="m" style="fill:#898781;font-size:12px">−∞</text>
+<text x="448" y="221.0" text-anchor="end" class="m">saw</text>
+<rect x="454" y="194" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="476.0" y="221.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">5.7</text>
+<rect x="500" y="194" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="522.0" y="221.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">7.2</text>
+<rect x="546" y="194" width="44" height="44" rx="3" fill="#f3f2ef"/>
+<text x="568.0" y="221.0" text-anchor="middle" class="m" style="fill:#898781;font-size:12px">−∞</text>
+<rect x="592" y="194" width="44" height="44" rx="3" fill="#f3f2ef"/>
+<text x="614.0" y="221.0" text-anchor="middle" class="m" style="fill:#898781;font-size:12px">−∞</text>
+<rect x="638" y="194" width="44" height="44" rx="3" fill="#f3f2ef"/>
+<text x="660.0" y="221.0" text-anchor="middle" class="m" style="fill:#898781;font-size:12px">−∞</text>
+<text x="448" y="267.0" text-anchor="end" class="m">a</text>
+<rect x="454" y="240" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="476.0" y="267.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">4.3</text>
+<rect x="500" y="240" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="522.0" y="267.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">6.1</text>
+<rect x="546" y="240" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="568.0" y="267.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">7.1</text>
+<rect x="592" y="240" width="44" height="44" rx="3" fill="#f3f2ef"/>
+<text x="614.0" y="267.0" text-anchor="middle" class="m" style="fill:#898781;font-size:12px">−∞</text>
+<rect x="638" y="240" width="44" height="44" rx="3" fill="#f3f2ef"/>
+<text x="660.0" y="267.0" text-anchor="middle" class="m" style="fill:#898781;font-size:12px">−∞</text>
+<text x="448" y="313.0" text-anchor="end" class="m">big</text>
+<rect x="454" y="286" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="476.0" y="313.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">4.3</text>
+<rect x="500" y="286" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="522.0" y="313.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">5.5</text>
+<rect x="546" y="286" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="568.0" y="313.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">6.7</text>
+<rect x="592" y="286" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="614.0" y="313.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">6.1</text>
+<rect x="638" y="286" width="44" height="44" rx="3" fill="#f3f2ef"/>
+<text x="660.0" y="313.0" text-anchor="middle" class="m" style="fill:#898781;font-size:12px">−∞</text>
+<text x="448" y="359.0" text-anchor="end" class="m">dog</text>
+<rect x="454" y="332" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="476.0" y="359.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">0.2</text>
+<rect x="500" y="332" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="522.0" y="359.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">2.1</text>
+<rect x="546" y="332" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="568.0" y="359.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">2.5</text>
+<rect x="592" y="332" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="614.0" y="359.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">4.2</text>
+<rect x="638" y="332" width="44" height="44" rx="3" fill="#e8f1fc"/>
+<text x="660.0" y="359.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">2.6</text>
+<text x="822" y="98" text-anchor="start" class="b">3. softmax over each row</text>
+<text x="822" y="115" text-anchor="start" class="s">−∞ becomes 0; each row sums to 1</text>
+<text x="845.0" y="140" text-anchor="middle" class="m">Tom</text>
+<text x="891.0" y="140" text-anchor="middle" class="m">saw</text>
+<text x="937.0" y="140" text-anchor="middle" class="m">a</text>
+<text x="983.0" y="140" text-anchor="middle" class="m">big</text>
+<text x="1029.0" y="140" text-anchor="middle" class="m">dog</text>
+<text x="816" y="175.0" text-anchor="end" class="m">Tom</text>
+<rect x="822" y="148" width="44" height="44" rx="3" fill="rgba(42,120,214,1.00)"/>
+<text x="844.0" y="175.0" text-anchor="middle" class="m" style="fill:#ffffff;font-size:12px">1.00</text>
+<rect x="868" y="148" width="44" height="44" rx="3" fill="#f3f2ef"/>
+<text x="890.0" y="175.0" text-anchor="middle" class="m" style="fill:#898781;font-size:12px">0</text>
+<rect x="914" y="148" width="44" height="44" rx="3" fill="#f3f2ef"/>
+<text x="936.0" y="175.0" text-anchor="middle" class="m" style="fill:#898781;font-size:12px">0</text>
+<rect x="960" y="148" width="44" height="44" rx="3" fill="#f3f2ef"/>
+<text x="982.0" y="175.0" text-anchor="middle" class="m" style="fill:#898781;font-size:12px">0</text>
+<rect x="1006" y="148" width="44" height="44" rx="3" fill="#f3f2ef"/>
+<text x="1028.0" y="175.0" text-anchor="middle" class="m" style="fill:#898781;font-size:12px">0</text>
+<text x="816" y="221.0" text-anchor="end" class="m">saw</text>
+<rect x="822" y="194" width="44" height="44" rx="3" fill="rgba(42,120,214,0.25)"/>
+<text x="844.0" y="221.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">0.18</text>
+<rect x="868" y="194" width="44" height="44" rx="3" fill="rgba(42,120,214,0.83)"/>
+<text x="890.0" y="221.0" text-anchor="middle" class="m" style="fill:#ffffff;font-size:12px">0.82</text>
+<rect x="914" y="194" width="44" height="44" rx="3" fill="#f3f2ef"/>
+<text x="936.0" y="221.0" text-anchor="middle" class="m" style="fill:#898781;font-size:12px">0</text>
+<rect x="960" y="194" width="44" height="44" rx="3" fill="#f3f2ef"/>
+<text x="982.0" y="221.0" text-anchor="middle" class="m" style="fill:#898781;font-size:12px">0</text>
+<rect x="1006" y="194" width="44" height="44" rx="3" fill="#f3f2ef"/>
+<text x="1028.0" y="221.0" text-anchor="middle" class="m" style="fill:#898781;font-size:12px">0</text>
+<text x="816" y="267.0" text-anchor="end" class="m">a</text>
+<rect x="822" y="240" width="44" height="44" rx="3" fill="rgba(42,120,214,0.12)"/>
+<text x="844.0" y="267.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">0.04</text>
+<rect x="868" y="240" width="44" height="44" rx="3" fill="rgba(42,120,214,0.31)"/>
+<text x="890.0" y="267.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">0.25</text>
+<rect x="914" y="240" width="44" height="44" rx="3" fill="rgba(42,120,214,0.73)"/>
+<text x="936.0" y="267.0" text-anchor="middle" class="m" style="fill:#ffffff;font-size:12px">0.71</text>
+<rect x="960" y="240" width="44" height="44" rx="3" fill="#f3f2ef"/>
+<text x="982.0" y="267.0" text-anchor="middle" class="m" style="fill:#898781;font-size:12px">0</text>
+<rect x="1006" y="240" width="44" height="44" rx="3" fill="#f3f2ef"/>
+<text x="1028.0" y="267.0" text-anchor="middle" class="m" style="fill:#898781;font-size:12px">0</text>
+<text x="816" y="313.0" text-anchor="end" class="m">big</text>
+<rect x="822" y="286" width="44" height="44" rx="3" fill="rgba(42,120,214,0.12)"/>
+<text x="844.0" y="313.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">0.05</text>
+<rect x="868" y="286" width="44" height="44" rx="3" fill="rgba(42,120,214,0.22)"/>
+<text x="890.0" y="313.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">0.16</text>
+<rect x="914" y="286" width="44" height="44" rx="3" fill="rgba(42,120,214,0.56)"/>
+<text x="936.0" y="313.0" text-anchor="middle" class="m" style="fill:#ffffff;font-size:12px">0.52</text>
+<rect x="960" y="286" width="44" height="44" rx="3" fill="rgba(42,120,214,0.33)"/>
+<text x="982.0" y="313.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">0.27</text>
+<rect x="1006" y="286" width="44" height="44" rx="3" fill="#f3f2ef"/>
+<text x="1028.0" y="313.0" text-anchor="middle" class="m" style="fill:#898781;font-size:12px">0</text>
+<text x="816" y="359.0" text-anchor="end" class="m">dog</text>
+<rect x="822" y="332" width="44" height="44" rx="3" fill="rgba(42,120,214,0.09)"/>
+<text x="844.0" y="359.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">0.01</text>
+<rect x="868" y="332" width="44" height="44" rx="3" fill="rgba(42,120,214,0.16)"/>
+<text x="890.0" y="359.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">0.08</text>
+<rect x="914" y="332" width="44" height="44" rx="3" fill="rgba(42,120,214,0.19)"/>
+<text x="936.0" y="359.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">0.12</text>
+<rect x="960" y="332" width="44" height="44" rx="3" fill="rgba(42,120,214,0.68)"/>
+<text x="982.0" y="359.0" text-anchor="middle" class="m" style="fill:#ffffff;font-size:12px">0.65</text>
+<rect x="1006" y="332" width="44" height="44" rx="3" fill="rgba(42,120,214,0.20)"/>
+<text x="1028.0" y="359.0" text-anchor="middle" class="m" style="fill:#0b0b0b;font-size:12px">0.13</text>
+<path d="M328,263.0 H396" class="a"/>
+<path d="M696,263.0 H764" class="a"/>
+<rect x="268" y="192" width="48" height="48" rx="4" fill="none" stroke="#eb6834" stroke-width="2"/>
+<text x="40" y="412" text-anchor="start" class="s">Without the mask, “saw” would score the future word “dog” highest (9.1, outlined). The mask sets every future score to −∞, so after the softmax</text>
+<text x="40" y="428" text-anchor="start" class="s">its weight is exactly 0, and each row spreads its attention over the current and earlier words only: a lower-triangular matrix.</text>
+<text x="40" y="452" text-anchor="start" class="s">The same mask is applied in every head of every layer; in code it is one masked_fill before the softmax (gpt/model/attention.py).</text>
+</svg>

@@ -19,7 +19,7 @@ The goal is to understand how a GPT-style language model works by building every
 
 ## Architecture
 
-The figures below zoom in one level at a time: the whole model, one block, the attention inside a block, and the layers that turn token ids into vectors and back.
+The figures below zoom in one level at a time: the whole model, one block, the attention inside a block and its causal mask, then the layers that turn token ids into vectors and back.
 
 **Notation** used in the figures and the code (`B, T, C = x.shape` in the attention module):
 
@@ -62,22 +62,29 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 4. **Mix and merge:** each position's output is a weighted average of the value vectors it can see. The heads are concatenated back to C and mixed by `c_proj`.
 5. **In code:** [gpt/model/attention.py](gpt/model/attention.py), written out by hand: about 15 lines of tensor operations, with no fused kernels.
 
-### Figure 4: token ids ↔ vectors, one matrix used both ways
+### Figure 4: the causal mask
 
-![The input multiplies a one-hot vector by the V × C matrix wte, which picks out the token's row; the output multiplies the hidden state by wte transposed, giving one logit per token, the dot product with each token's vector](artifacts/embedding_matrix.svg)
+![The causal mask on one real attention head: the raw scores for every pair of words, then the scores for future words set to minus infinity, then the softmax, which turns those into zeros and leaves a lower-triangular matrix whose rows sum to 1](artifacts/causal_mask.svg)
 
-- **Input:** a token id is equivalent to a one-hot vector of length V, with a 1 at position *id*. Multiplying it by `wte (V × C)` picks out row *id*, so an embedding is just a lookup. The code does the lookup directly (`self.wte(idx)`) instead of the multiplication.
-- **Output:** the final hidden state `h (1 × C)` times `wteᵀ (C × V)` gives V logits, where `logit[v] = h · wte[v]`. The token whose own vector `h` points along scores highest.
-- **One matrix:** both directions use the same `wte`, transposed at the output. This is the shared input/output embedding from figure 1.
+- **Why it's needed:** the raw scores (left) include every pair of words, the future too. Here "saw" would give its highest score to "dog", a word that comes after it.
+- **What it does:** the mask sets every future score to −∞ (middle), so after the softmax its weight is exactly 0 (right). Each row then spreads its attention over the current and earlier words only, which gives a lower-triangular matrix.
+- **In code:** a single `masked_fill` before the softmax in [gpt/model/attention.py](gpt/model/attention.py), applied in every head of every layer.
 
-### Figure 5: input and output layers, a worked example
+### Figure 5: input, token ids → embeddings
 
-![Input: the text is tokenized into ids, each id selects a row of the token-embedding table, the row for its position is added from the position table, giving one vector per token. Output: the last hidden state is multiplied with the transposed token-embedding table to get one logit per vocabulary token, softmax turns them into probabilities, and the next token is picked](artifacts/input_output.svg)
+![Input: a token id as a one-hot vector times the token-embedding matrix picks out that token's row; in the example, "Once upon a time" becomes four ids, each id selects its row of wte and each position its row of wpe, and their sum is the input to the first block](artifacts/embed_input.svg)
 
-- **In:** an embedding is a **table lookup**. Token id 640 (" time") selects row 640 of the V × C `wte` table, and position 3 selects row 3 of the T × C `wpe` table. Their sum is that token's input vector.
-- **Out:** the output layer runs the same table **in reverse**. The score (logit) for token *v* is the dot product of the final hidden state with row *v* of `wte`, so a token scores high when the hidden state points in the same direction as that token's embedding.
-- **Probabilities:** softmax turns the V logits into probabilities. In this real example from the trained `tiny` model, "Once upon a time" is followed by "," with probability 0.934.
-- **In code:** `GPT.forward` and `GPT.generate` in [gpt/model/gpt.py](gpt/model/gpt.py), `PositionalEmbedding` in [gpt/model/embeddings.py](gpt/model/embeddings.py).
+- **The idea:** a token id is a one-hot vector of length V. Multiplied by `wte (V × C)`, it picks out row *id*, so an embedding is a lookup. The code does the lookup directly (`self.wte(idx)`).
+- **Example:** "Once upon a time" becomes four token ids. Each id selects its row of `wte`, each position *t* its row of `wpe (T × C)`, and their sum `x₀` is the input to the first block.
+- **In code:** `GPT.forward` in [gpt/model/gpt.py](gpt/model/gpt.py), `PositionalEmbedding` in [gpt/model/embeddings.py](gpt/model/embeddings.py).
+
+### Figure 6: output, embeddings → token ids
+
+![Output: the final vector h times the transposed token-embedding matrix gives one score per token; in the example, softmax turns the scores into probabilities and the most likely next token, a comma, is picked](artifacts/embed_output.svg)
+
+- **The idea:** the final vector `h (1 × C)` times `wteᵀ (C × V)` gives V scores (logits), where `logit[v] = h · wte[v]`. The token whose own vector `h` points along scores highest. This is the same `wte` as the input (the shared embedding from figure 1).
+- **Example:** softmax turns the scores into probabilities. After "Once upon a time", the trained model gives "," a probability of 0.934 and picks it.
+- **In code:** `GPT.forward` and `GPT.generate` in [gpt/model/gpt.py](gpt/model/gpt.py).
 
 ---
 
@@ -141,7 +148,7 @@ A model can be run on a known story in two ways, which differ in where each inpu
 
 These figures look inside the trained `tiny` model from the previous section.
 
-### Figure 6: positional embeddings
+### Figure 7: positional embeddings
 
 Attention weighs tokens by how well their content matches; it has no notion of order of its own. So each position *t* gets a vector `wpe[t]`, added to the token's vector: `x = wte[id] + wpe[t]`. The same word then enters the model differently at different positions.
 
@@ -152,7 +159,7 @@ Attention weighs tokens by how well their content matches; it has no notion of o
 - **Two options** (`model.pos_emb`): `learned`, a trainable T × C table (the default, as in GPT-2), or `sinusoidal`, a fixed formula with no parameters (right, for reference).
 - **In code:** `PositionalEmbedding` in [gpt/model/embeddings.py](gpt/model/embeddings.py).
 
-### Figure 7: how far back each layer attends
+### Figure 8: how far back each layer attends
 
 ![One histogram per layer of how many tokens back each prediction needs to cover 90% of its attention: layer 2 is a narrow spike around 12 tokens, layers 3 and 4 wider, layers 5 and 6 spread from about 26 to 140 tokens, and layer 1 sits near the far end](artifacts/attention_by_layer.svg)
 
@@ -160,11 +167,11 @@ Attention weighs tokens by how well their content matches; it has no notion of o
 - **Sliding window:** layer 2's reach is nearly fixed. Its median is 12 tokens, only 7% of the tokens it could see, and 80% of predictions fall within 9–18.
 - **As far as needed:** layers 5 and 6 reach anywhere from about 26 to 140 tokens (median about 85, 45% of their context), depending on the text. Layer 1 always spreads over most of the context (median 150 tokens, 78%).
 
-### Figure 8: which words matter for the next word
+### Figure 9: which words matter for the next word
 
 ![Two sentences, each run as the original and as perturbed copies with one earlier word replaced by "it": replacing the verb or the noun collapses the probability of the correct next word, while replacing other words leaves it unchanged](artifacts/word_importance.svg)
 
-- **The experiment:** for each sentence, make perturbed copies that each replace one earlier word with "it", run the model on each, and compare p(correct word) with the original. Here p is the softmax over the scores `h · wte[v]` of all V tokens (figure 4), and `h` is the model's final vector at the last word.
+- **The experiment:** for each sentence, make perturbed copies that each replace one earlier word with "it", run the model on each, and compare p(correct word) with the original. Here p is the softmax over the scores `h · wte[v]` of all V tokens (figure 6), and `h` is the model's final vector at the last word.
 - **The verb and the noun carry the prediction:**
   - Replacing "pet" drops p(dog) from 99% to 0.4%, and the model guesses "next" instead.
   - Replacing "dog" drops it to 28%: the model still expects an animal but isn't sure which.
