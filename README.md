@@ -33,13 +33,11 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 | hd | size of each head, C / nh | (derived) | 64 |
 | V | vocabulary size | `model.vocab_size` | 50,257 |
 
-### Figure 1: architecture overview
+### Architecture Overview
 
 ![GPT-2 architecture overview: the embeddings start the residual stream; N transformer blocks each read the stream and add their update back to it; then a final LayerNorm and the output head, which shares its weights with the token embedding, produce logits](artifacts/architecture_overview.svg)
 
-- **Residual stream:** one C-dimensional vector per token, running from the embeddings to the output head.
-- **Blocks:** each block reads the stream and adds its update back (`x = x + Δ(x)`), so every later block sees the embeddings plus all earlier updates.
-- **Shared embedding matrix:** the same V × C matrix is used at the input (figure 5) and the output (figure 6).
+Token IDs are turned into embeddings and pass through N transformer blocks, each with a residual connection. A final LayerNorm and the output head give logits over the vocabulary. The input embedding and the output head share the same embedding matrix.
 
 ### Figure 2: single block of a transformer
 
