@@ -66,14 +66,14 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 - Each token attends only to itself and past tokens, not future ones.
 - The mask sets every future score to −∞ (2), so after the softmax its weight is 0 (3). This gives a lower-triangular matrix.
 
-### Figure 5: from token IDs to embeddings
+### From Token IDs to Embeddings
 
 ![Input: a token id as a one-hot vector times the V × C embedding matrix gives the token embedding; in the example, "Once upon a time" becomes four token ids, and each token embedding plus its position embedding is the input to the first block](artifacts/embed_input.svg)
 
 - **The idea:** a token ID is a one-hot vector of length V. Multiplied by the V × C embedding matrix, it gives that token's embedding.
 - **Example:** "Once upon a time" becomes four token IDs. Each token embedding plus the position embedding for its position is the input to block 1.
 
-### Figure 6: from embeddings to token IDs
+### From Embeddings to Token IDs
 
 ![Output: the token embedding times the transposed embedding matrix gives logits over the vocabulary; in the example, logits and softmax give the probabilities of the next token](artifacts/embed_output.svg)
 

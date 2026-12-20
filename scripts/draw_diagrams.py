@@ -263,8 +263,7 @@ def shifted(dy):  # draw the next part dy pixels lower
 
 
 # ---- figure 5: input
-d = SVG(1040, 640, "Input: token ids to embeddings")
-d.text(40, 38, "Input: token ids → embeddings", "t", "start")
+d = SVG(1040, 585, "Input: token ids to embeddings", top=55)
 
 shifted(-30)
 ID, Y0 = 5, 200  # index of the token's 1 in the one-hot vector; y of its row
@@ -313,8 +312,7 @@ d.add("</g>")
 d.save("embed_input.svg")
 
 # ---- figure 6: output
-d = SVG(1040, 470, "Output: embeddings to token ids")
-d.text(40, 38, "Output: embeddings → token ids", "t", "start")
+d = SVG(1040, 415, "Output: embeddings to token ids", top=55)
 
 WIN, Y1 = 9, 150  # column of the winning token; y of the row vectors
 H_PATTERN = [0.8, 0.3, 0.75, 0.25, 0.85, 0.45]
