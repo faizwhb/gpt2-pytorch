@@ -1,4 +1,4 @@
-"""Draw the seven architecture diagrams used in the README, as plain (hand-editable) SVG files.
+"""Draw the eight architecture diagrams used in the README, as plain (hand-editable) SVG files.
 
     artifacts/architecture_overview.svg   the whole model: embeddings -> N blocks on the residual stream -> output head
     artifacts/transformer_block.svg       one block: ln_1 -> attention -> add, ln_2 -> MLP -> add
@@ -6,6 +6,7 @@
     artifacts/embedding_matrix.svg        token ids -> vectors (one-hot x wte) and back (h x wte^T), one shared matrix
     artifacts/position_similarity.svg     how similar position vectors are: learned (from --ckpt) vs. sinusoidal
     artifacts/attention_by_layer.svg      attention maps per layer, averaged over validation text (--ckpt, data/)
+    artifacts/word_importance.svg         which earlier words the next-word prediction depends on, by occlusion (--ckpt)
     artifacts/input_output.svg            token ids -> embeddings, and hidden state -> logits -> next token
 
 Usage: python scripts/draw_diagrams.py [--out artifacts]
@@ -541,8 +542,78 @@ def attention_by_layer_figure(ckpt_path: Path, data_dir: Path, n_windows: int = 
     d.save("attention_by_layer.svg")
 
 
+# ---------------------------------------------------------------------------------------------------------
+# 8. Which words matter for the next word: occlusion (needs a checkpoint)
+# ---------------------------------------------------------------------------------------------------------
+IMPORTANCE_EXAMPLES = [  # (text, correct next word)
+    ("Tom saw a big dog in the park. He smiled and wanted to pet the", " dog"),
+    ("Sam found a shiny key under a tree in the garden. He picked up the", " key"),
+]
+FILLER = " it"  # the neutral word each earlier word is replaced with
+
+
+def word_importance_figure(ckpt_path: Path):
+    import sys
+
+    import torch
+    import torch.nn.functional as F
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from gpt.data import load_tokenizer
+    from gpt.training.checkpoint import load_checkpoint, model_from_checkpoint
+
+    model = model_from_checkpoint(load_checkpoint(ckpt_path)).eval()
+    tok = load_tokenizer()
+    filler = tok.encode(FILLER)[0]
+
+    def p_next(ids, target):
+        with torch.no_grad():
+            return F.softmax(model(torch.tensor([ids]))[0, -1], dim=-1)[target].item()
+
+    CW = 7.8  # monospace character width at 13px
+    d = SVG(780, 310, "Which words matter for the next word")
+    d.text(40, 38, "Which words matter for predicting the next word?", "t", "start")
+    d.text(40, 60, f"Each earlier word is replaced by “{FILLER.strip()}” in turn, and we measure how much the probability of the correct", "s", "start")
+    d.text(40, 76, "next word drops. Darker = the prediction depends more on that word. The outlined word is the one predicting.", "s", "start")
+    y = 120
+    for text, target in IMPORTANCE_EXAMPLES:
+        ids, t = tok.encode(text), tok.encode(target)[0]
+        base = p_next(ids, t)
+        q = len(ids) - 1  # the predicting position; replacing it would change the question itself
+        drops = [base - p_next(ids[:j] + [filler] + ids[j + 1:], t) for j in range(q)]
+        x = 40
+        for j, i in enumerate(ids):
+            word = tok.decode([i])
+            if j == 0:
+                word = word.lstrip(" ")
+            lead = len(word) - len(word.lstrip(" "))
+            w = word.lstrip(" ")
+            bx = x + lead * CW
+            if j < q:
+                a = max(0.0, drops[j])
+                d.add(f'<rect x="{bx - 2:.1f}" y="{y}" width="{len(w) * CW + 4:.1f}" height="22" rx="3" '
+                      f'fill="#eb6834" fill-opacity="{0.05 + 0.95 * a:.2f}"/>')
+                color = "#ffffff" if a > 0.5 else "#0b0b0b"
+                if a >= 0.5:  # label only the words the prediction depends on
+                    d.text(bx + len(w) * CW / 2, y + 38, f"−{a:.2f}", "m")
+            else:
+                d.add(f'<rect x="{bx - 2:.1f}" y="{y}" width="{len(w) * CW + 4:.1f}" height="22" rx="3" '
+                      'fill="#ffffff" stroke="#0b0b0b" stroke-width="1.5"/>')
+                color = "#0b0b0b"
+            d.add(f'<text x="{bx:.1f}" y="{y + 16}" text-anchor="start" class="mb" style="fill:{color}">{escape(w)}</text>')
+            x += len(word) * CW
+        d.path(f"M{x + 10:.1f},{y + 11} H{x + 34:.1f}")
+        d.rect(x + 36, y - 2, 104, 26, "data", 13)
+        d.text(x + 88, y + 16, f"{target.strip()}  {base:.0%}", "b")
+        y += 80
+    d.text(40, y - 6, "Two words carry each prediction: the verb says what kind of word comes next (something you can pet, or pick up),", "s", "start")
+    d.text(40, y + 10, "and the earlier noun says which one. Words like “big”, “park” or “garden” barely matter.", "s", "start")
+    d.save("word_importance.svg")
+
+
 if Path(ARGS.ckpt).exists():
     position_similarity_figure(Path(ARGS.ckpt))
+    word_importance_figure(Path(ARGS.ckpt))
     data_dir = Path(__file__).resolve().parents[1] / "data" / "tinystories"
     if (data_dir / "val.bin").exists():
         attention_by_layer_figure(Path(ARGS.ckpt), data_dir)

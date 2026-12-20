@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="310" viewBox="0 0 780 310" role="img" aria-label="Which words matter for the next word">
+<title>Which words matter for the next word</title>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #0b0b0b; }
+  .t { font-size: 18px; font-weight: 600; }
+  .b { font-weight: 600; }
+  .s { font-size: 12px; fill: #52514e; }
+  .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #52514e; }
+  .mb { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; fill: #0b0b0b; }
+  .tie { fill: #6250d6; font-size: 12px; }
+  .bg { fill: #ffffff; }
+  .data { fill: #ffffff; stroke: #c3c2b7; stroke-width: 1.5; }
+  .emb { fill: #e8f1fc; stroke: #2a78d6; stroke-width: 1.5; }
+  .pos { fill: #e3f6ef; stroke: #1baf7a; stroke-width: 1.5; }
+  .att { fill: #fdeee6; stroke: #eb6834; stroke-width: 1.5; }
+  .attl { fill: #fff8f4; stroke: #eb6834; stroke-width: 1.5; }
+  .mlp { fill: #fdf3d8; stroke: #eda100; stroke-width: 1.5; }
+  .ln { fill: #f3f2ef; stroke: #898781; stroke-width: 1.5; }
+  .out { fill: #efedfb; stroke: #6250d6; stroke-width: 1.5; }
+  .blk { fill: #f6f5f2; stroke: #52514e; stroke-width: 1.5; }
+  .a { stroke: #52514e; stroke-width: 1.5; fill: none; marker-end: url(#ah); }
+  .at { stroke: #6250d6; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; marker-end: url(#aht); }
+  .res { stroke: #c3c2b7; stroke-width: 6; fill: none; stroke-linecap: round; }
+</style>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#52514e"/></marker>
+  <marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#6250d6"/></marker>
+</defs>
+
+<rect width="780" height="310" rx="12" class="bg"/>
+<text x="40" y="38" text-anchor="start" class="t">Which words matter for predicting the next word?</text>
+<text x="40" y="60" text-anchor="start" class="s">Each earlier word is replaced by “it” in turn, and we measure how much the probability of the correct</text>
+<text x="40" y="76" text-anchor="start" class="s">next word drops. Darker = the prediction depends more on that word. The outlined word is the one predicting.</text>
+<rect x="38.0" y="120" width="27.4" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
+<text x="40.0" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">Tom</text>
+<rect x="69.2" y="120" width="27.4" height="22" rx="3" fill="#eb6834" fill-opacity="0.06"/>
+<text x="71.2" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">saw</text>
+<rect x="100.4" y="120" width="11.8" height="22" rx="3" fill="#eb6834" fill-opacity="0.06"/>
+<text x="102.4" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">a</text>
+<rect x="116.0" y="120" width="27.4" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
+<text x="118.0" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">big</text>
+<rect x="147.2" y="120" width="27.4" height="22" rx="3" fill="#eb6834" fill-opacity="0.72"/>
+<text x="160.89999999999998" y="158" text-anchor="middle" class="m">−0.71</text>
+<text x="149.2" y="136" text-anchor="start" class="mb" style="fill:#ffffff">dog</text>
+<rect x="178.4" y="120" width="19.6" height="22" rx="3" fill="#eb6834" fill-opacity="0.06"/>
+<text x="180.4" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">in</text>
+<rect x="201.8" y="120" width="27.4" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
+<text x="203.8" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">the</text>
+<rect x="233.0" y="120" width="35.2" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
+<text x="235.0" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">park</text>
+<rect x="264.2" y="120" width="11.8" height="22" rx="3" fill="#eb6834" fill-opacity="0.06"/>
+<text x="266.2" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">.</text>
+<rect x="279.8" y="120" width="19.6" height="22" rx="3" fill="#eb6834" fill-opacity="0.06"/>
+<text x="281.8" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">He</text>
+<rect x="303.2" y="120" width="50.8" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
+<text x="305.2" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">smiled</text>
+<rect x="357.8" y="120" width="27.4" height="22" rx="3" fill="#eb6834" fill-opacity="0.06"/>
+<text x="359.8" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">and</text>
+<rect x="389.0" y="120" width="50.8" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
+<text x="391.0" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">wanted</text>
+<rect x="443.6" y="120" width="19.6" height="22" rx="3" fill="#eb6834" fill-opacity="0.07"/>
+<text x="445.6" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">to</text>
+<rect x="467.0" y="120" width="27.4" height="22" rx="3" fill="#eb6834" fill-opacity="0.99"/>
+<text x="480.69999999999993" y="158" text-anchor="middle" class="m">−0.99</text>
+<text x="469.0" y="136" text-anchor="start" class="mb" style="fill:#ffffff">pet</text>
+<rect x="498.2" y="120" width="27.4" height="22" rx="3" fill="#ffffff" stroke="#0b0b0b" stroke-width="1.5"/>
+<text x="500.2" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">the</text>
+<path d="M533.6,131 H557.6" class="a"/>
+<rect x="559.5999999999999" y="118" width="104" height="26" rx="13" class="data"/>
+<text x="611.5999999999999" y="136" text-anchor="middle" class="b">dog  99%</text>
+<rect x="38.0" y="200" width="27.4" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
+<text x="40.0" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">Sam</text>
+<rect x="69.2" y="200" width="43.0" height="22" rx="3" fill="#eb6834" fill-opacity="0.07"/>
+<text x="71.2" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">found</text>
+<rect x="116.0" y="200" width="11.8" height="22" rx="3" fill="#eb6834" fill-opacity="0.06"/>
+<text x="118.0" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">a</text>
+<rect x="131.6" y="200" width="43.0" height="22" rx="3" fill="#eb6834" fill-opacity="0.06"/>
+<text x="133.6" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">shiny</text>
+<rect x="178.4" y="200" width="27.4" height="22" rx="3" fill="#eb6834" fill-opacity="0.95"/>
+<text x="192.09999999999997" y="238" text-anchor="middle" class="m">−0.95</text>
+<text x="180.4" y="216" text-anchor="start" class="mb" style="fill:#ffffff">key</text>
+<rect x="209.6" y="200" width="43.0" height="22" rx="3" fill="#eb6834" fill-opacity="0.06"/>
+<text x="211.6" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">under</text>
+<rect x="256.4" y="200" width="11.8" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
+<text x="258.4" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">a</text>
+<rect x="272.0" y="200" width="35.2" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
+<text x="274.0" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">tree</text>
+<rect x="311.0" y="200" width="19.6" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
+<text x="313.0" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">in</text>
+<rect x="334.4" y="200" width="27.4" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
+<text x="336.4" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">the</text>
+<rect x="365.6" y="200" width="50.8" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
+<text x="367.6" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">garden</text>
+<rect x="412.4" y="200" width="11.8" height="22" rx="3" fill="#eb6834" fill-opacity="0.19"/>
+<text x="414.4" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">.</text>
+<rect x="428.0" y="200" width="19.6" height="22" rx="3" fill="#eb6834" fill-opacity="0.11"/>
+<text x="430.0" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">He</text>
+<rect x="451.4" y="200" width="50.8" height="22" rx="3" fill="#eb6834" fill-opacity="0.99"/>
+<text x="476.79999999999995" y="238" text-anchor="middle" class="m">−0.99</text>
+<text x="453.4" y="216" text-anchor="start" class="mb" style="fill:#ffffff">picked</text>
+<rect x="506.0" y="200" width="19.6" height="22" rx="3" fill="#eb6834" fill-opacity="0.41"/>
+<text x="508.0" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">up</text>
+<rect x="529.4" y="200" width="27.4" height="22" rx="3" fill="#ffffff" stroke="#0b0b0b" stroke-width="1.5"/>
+<text x="531.4" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">the</text>
+<path d="M564.8,211 H588.8" class="a"/>
+<rect x="590.8000000000001" y="198" width="104" height="26" rx="13" class="data"/>
+<text x="642.8000000000001" y="216" text-anchor="middle" class="b">key  99%</text>
+<text x="40" y="274" text-anchor="start" class="s">Two words carry each prediction: the verb says what kind of word comes next (something you can pet, or pick up),</text>
+<text x="40" y="290" text-anchor="start" class="s">and the earlier noun says which one. Words like “big”, “park” or “garden” barely matter.</text>
+</svg>

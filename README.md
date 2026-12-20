@@ -26,7 +26,7 @@ Design decisions and progress against the original plan are recorded in [PLAN.md
 
 ## Architecture
 
-The figures below zoom in one level at a time: the whole model, one block, the attention inside a block, then the layers at both ends: how token ids become vectors and back, a worked example, the position embeddings, and where each layer attends.
+The figures below zoom in one level at a time: the whole model, one block, the attention inside a block, then the layers at both ends: how token ids become vectors and back, a worked example, the position embeddings, where each layer attends, and which words a prediction depends on.
 
 **Notation** used in the figures and the code (`B, T, C = x.shape` in the attention module):
 
@@ -103,6 +103,14 @@ Attention weighs tokens by how well their content matches; it has no notion of o
 - **Sliding window:** layer 2 attends in a thin band along the diagonal; its orange line, which encloses 90% of each row's attention, hugs the diagonal. 93% of its attention lands on the last 16 tokens, on average 5 back. The band widens in layers 3 and 4.
 - **Far back:** layers 1, 5 and 6 spread over the whole past, on average 36–55 tokens back. For example, reading "…Do you want to", layer 5 puts 40% of its attention on the word "race" 21 tokens earlier, which is why the model predicts "race" (99%).
 - **Link to figure 6:** a band is what the position vectors make easy. Nearby positions have similar vectors, so a layer can learn to prefer recent tokens.
+
+### Figure 8: which words matter for the next word
+
+![Two sentences with each word shaded by how much the prediction of the next word drops when that word is replaced: in each, only the verb and the earlier noun matter](artifacts/word_importance.svg)
+
+- **Method (occlusion):** replace one earlier word at a time with "it" and measure how much the probability of the correct next word drops. Replacing rather than deleting keeps every other word at its position.
+- **Two words carry the prediction:** the verb ("pet", "picked") says what kind of word comes next, and the earlier noun ("dog", "key") says which one. Words like "big", "park" or "garden" barely matter.
+- **Attention is not importance:** figure 7 shows where layers look; this shows what the prediction actually depends on.
 
 ---
 
@@ -380,7 +388,7 @@ GPT-2 small itself has 124.4M parameters. The difference is the position table: 
 | [scripts/simulate.py](scripts/simulate.py) | Teacher-forced and free-running walks from the same true prompt, next to the ground truth; `--interactive` steps one token per Enter key | nothing (prints to stdout) |
 | [scripts/plot.py](scripts/plot.py) | Training curves from one or more runs' `log.csv` | `out/training_curves.html`; with `--png`, a static image |
 | [scripts/check_hf_parity.py](scripts/check_hf_parity.py) | Loads OpenAI's GPT-2 into `GPT` and compares logits, predictions, loss and greedy generation with Hugging Face | nothing (prints PASS/FAIL; exits non-zero on mismatch) |
-| [scripts/draw_diagrams.py](scripts/draw_diagrams.py) | Draws the seven architecture figures (figures 6 and 7 read the trained model from `out/tiny/ckpt.pt`) | `artifacts/*.svg` |
+| [scripts/draw_diagrams.py](scripts/draw_diagrams.py) | Draws the eight architecture figures (figures 6–8 read the trained model from `out/tiny/ckpt.pt`) | `artifacts/*.svg` |
 
 Useful options:
 - **`train.py`:** `--config` (a name in `configs/` or a path), `--dry_run`, then any number of `section.key=value` overrides. Resume an interrupted run with `train.init_from=resume`. A scratch run refuses to overwrite an existing `ckpt.pt` unless you pass `train.overwrite=true`.
