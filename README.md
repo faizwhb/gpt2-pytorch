@@ -28,19 +28,17 @@ Design decisions and progress against the original plan are recorded in [PLAN.md
 
 The figures below zoom in one level at a time: the whole model, one block, the attention inside a block, then the layers at both ends.
 
-**Notation.** The figures and the code use the same letters (`B, T, C = x.shape` in the attention module, as in nanoGPT). Papers name the same quantities differently:
+**Notation** used in the figures and the code (`B, T, C = x.shape` in the attention module):
 
-| Symbol | Meaning | Config field | `tiny` | GPT-2 small | Also written as |
-|---|---|---|---|---|---|
-| B | batch size | `train.batch_size` | 32 | — | b |
-| T | sequence length (tokens of context) | `model.seq_len` | 256 | 1024 | n, L, `n_ctx` |
-| C | width: size of each token's vector | `model.n_embd` | 384 | 768 | d, `d_model`, H |
-| N | number of transformer blocks | `model.n_layer` | 6 | 12 | L, `n_layer` |
-| nh | attention heads per block | `model.n_head` | 6 | 12 | h, A, `n_head` |
-| hd | size of each head, C / nh | (derived) | 64 | 64 | d_k, d_head |
-| V | vocabulary size | `model.vocab_size` | 50,257 | 50,257 | \|V\| |
-
-The same letter can mean different things in different papers: BERT's "L = 12, H = 768" is 12 layers of width 768, and the original Transformer's "N = 6" is 6 layers. Check each paper's definitions.
+| Symbol | Meaning | Config field | Our value (`tiny`) |
+|---|---|---|---|
+| B | batch size | `train.batch_size` | 32 |
+| T | sequence length | `model.seq_len` | 256 |
+| C | width: size of each token's vector | `model.n_embd` | 384 |
+| N | number of transformer blocks | `model.n_layer` | 6 |
+| nh | attention heads per block | `model.n_head` | 6 |
+| hd | size of each head, C / nh | (derived) | 64 |
+| V | vocabulary size | `model.vocab_size` | 50,257 |
 
 ### Figure 1: overview
 
