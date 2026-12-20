@@ -1,9 +1,10 @@
-"""Draw the five architecture diagrams used in the README, as plain (hand-editable) SVG files.
+"""Draw the six architecture diagrams used in the README, as plain (hand-editable) SVG files.
 
     artifacts/architecture_overview.svg   the whole model: embeddings -> N blocks on the residual stream -> output head
     artifacts/transformer_block.svg       one block: ln_1 -> attention -> add, ln_2 -> MLP -> add
     artifacts/attention.svg               multi-head causal self-attention, step by step with tensor shapes
     artifacts/embedding_matrix.svg        token ids -> vectors (one-hot x wte) and back (h x wte^T), one shared matrix
+    artifacts/position_similarity.svg     how similar position vectors are: learned (from --ckpt) vs. sinusoidal
     artifacts/input_output.svg            token ids -> embeddings, and hidden state -> logits -> next token
 
 Usage: python scripts/draw_diagrams.py [--out artifacts]
@@ -17,7 +18,10 @@ from pathlib import Path
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--out", default=str(Path(__file__).resolve().parents[1] / "artifacts"))
-OUT = Path(parser.parse_args().out)
+parser.add_argument("--ckpt", default=str(Path(__file__).resolve().parents[1] / "out" / "tiny" / "ckpt.pt"),
+                    help="trained checkpoint whose learned position embeddings figure 6 shows")
+ARGS = parser.parse_args()
+OUT = Path(ARGS.out)
 OUT.mkdir(parents=True, exist_ok=True)
 
 STYLE = """
@@ -384,4 +388,67 @@ d.text(40, 580, "Input and output share one matrix, wte:", "s", "start")
 d.text(40, 596, "a token's input vector is also the direction", "s", "start")
 d.text(40, 612, "the model scores it with at the output.", "s", "start")
 d.save("input_output.svg")
+
+
+# ---------------------------------------------------------------------------------------------------------
+# 6. Position embeddings: similarity of wpe[i] and wpe[j] (needs a trained checkpoint)
+# ---------------------------------------------------------------------------------------------------------
+def position_similarity_figure(ckpt_path: Path):
+    import base64
+    import io
+    import sys
+
+    import numpy as np
+    import torch
+    from PIL import Image
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from gpt.model.embeddings import sinusoidal_table
+
+    learned = torch.load(ckpt_path, map_location="cpu")["model"]["wpe.weight"].float()
+    T, C = learned.shape
+
+    def cosine(t):
+        n = torch.nn.functional.normalize(t, dim=1)
+        return (n @ n.T).numpy()
+
+    neutral, pos, neg = np.array([240, 239, 236.]), np.array([16, 66, 129.]), np.array([208, 59, 59.])
+
+    def heatmap_uri(sim):  # diverging: blue = similar, gray = unrelated, red = opposite
+        v = sim[..., None]
+        rgb = np.where(v >= 0, neutral + v * (pos - neutral), neutral + (-v) * (neg - neutral))
+        buf = io.BytesIO()
+        Image.fromarray(rgb.clip(0, 255).astype(np.uint8)).save(buf, format="PNG", optimize=True)
+        return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+    d = SVG(760, 440, "Similarity between position vectors")
+    d.text(40, 38, "Position embeddings: how similar is position i to position j?", "t", "start")
+    d.text(40, 60, "Cosine similarity of wpe[i] and wpe[j], for i, j = 0 … T−1.", "s", "start")
+    SIZE = 256
+    for x0, title, sim in ((70, "learned (the trained tiny model)", cosine(learned)),
+                           (410, "sinusoidal (fixed formula)", cosine(sinusoidal_table(T, C)))):
+        d.text(x0 + SIZE / 2, 96, title, "b")
+        d.add(f'<image x="{x0}" y="108" width="{SIZE}" height="{SIZE}" href="{heatmap_uri(sim)}" '
+              'style="image-rendering:pixelated"/>')
+        d.add(f'<rect x="{x0}" y="108" width="{SIZE}" height="{SIZE}" fill="none" stroke="#c3c2b7"/>')
+        d.text(x0 - 6, 120, "0", "m", "end"); d.text(x0 - 6, 108 + SIZE, "T−1", "m", "end")
+        d.text(x0 - 24, 108 + SIZE / 2 + 4, "i", "mb", "end")
+        d.text(x0, 108 + SIZE + 16, "0", "m", "start"); d.text(x0 + SIZE, 108 + SIZE + 16, "T−1", "m", "end")
+        d.text(x0 + SIZE / 2, 108 + SIZE + 18, "j", "mb")
+    # color bar
+    d.add('<defs><linearGradient id="cbar" x1="0" y1="0" x2="0" y2="1">'
+          '<stop offset="0" stop-color="#104281"/><stop offset="0.5" stop-color="#f0efec"/>'
+          '<stop offset="1" stop-color="#d03b3b"/></linearGradient></defs>')
+    d.add(f'<rect x="700" y="108" width="14" height="{SIZE}" fill="url(#cbar)" stroke="#c3c2b7"/>')
+    for frac, label in ((0, "1"), (0.5, "0"), (1, "−1")):
+        d.text(720, 108 + frac * SIZE + 4, label, "m", "start")
+    d.text(40, 412, "Blue: similar · gray: unrelated · red: opposite. The learned table started as random noise; after training,", "s", "start")
+    d.text(40, 428, "neighboring positions are similar and distant ones opposite, so the model learned that positions are ordered.", "s", "start")
+    d.save("position_similarity.svg")
+
+
+if Path(ARGS.ckpt).exists():
+    position_similarity_figure(Path(ARGS.ckpt))
+else:
+    print(f"skipped position_similarity.svg: no checkpoint at {ARGS.ckpt}")
 print("wrote", *sorted(p.name for p in OUT.glob("*.svg")))

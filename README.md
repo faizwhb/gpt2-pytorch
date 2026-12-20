@@ -26,7 +26,7 @@ Design decisions and progress against the original plan are recorded in [PLAN.md
 
 ## Architecture
 
-The figures below zoom in one level at a time: the whole model, one block, the attention inside a block, then the layers at both ends: how token ids become vectors and back, and a worked example.
+The figures below zoom in one level at a time: the whole model, one block, the attention inside a block, then the layers at both ends: how token ids become vectors and back, a worked example, and the position embeddings.
 
 **Notation** used in the figures and the code (`B, T, C = x.shape` in the attention module):
 
@@ -86,22 +86,15 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 - **Probabilities:** softmax turns the V logits into probabilities. In this real example from the trained `tiny` model, "Once upon a time" is followed by "," with probability 0.934.
 - **In code:** `GPT.forward` and `GPT.generate` in [gpt/model/gpt.py](gpt/model/gpt.py), `PositionalEmbedding` in [gpt/model/embeddings.py](gpt/model/embeddings.py).
 
-### Positional embeddings
+### Figure 6: positional embeddings
 
-Attention by itself doesn't know token order: it compares every token with every earlier token in the same way regardless of where they sit. The model gets position information by **adding a position vector to each token's embedding** at the input, before the first block. These are **absolute** positional embeddings: position *t* always gets the same vector, whatever the text.
+Attention weighs tokens by how well their content matches; it has no notion of order of its own. So each position *t* gets a vector `wpe[t]`, added to the token's vector: `x = wte[id] + wpe[t]`. The same word then enters the model differently at different positions.
 
-There are two options (`model.pos_emb`):
+![Cosine similarity between position vectors: in the trained learned table, nearby positions are similar and distant positions opposite; in the sinusoidal table, similarity is highest along the diagonal and stays positive](artifacts/position_similarity.svg)
 
-| | `learned` (default, GPT-2) | `sinusoidal` (original Transformer, 2017) |
-|---|---|---|
-| What it is | A trainable table of shape `(seq_len, n_embd)`: row *t* is the vector for position *t* | A fixed table: even dimensions `sin(t / 10000^(i/C))`, odd dimensions `cos(…)`, a different frequency per dimension pair |
-| Trained? | Yes, like any other weight | No: a buffer, not a parameter, and not saved in checkpoints |
-| Parameters | `seq_len × n_embd` (98k for `tiny`) | 0 |
-| Longer inputs than `seq_len`? | No; there are no rows for positions past `seq_len` | The formula extends, but the model never saw those positions in training |
-
-Code: [gpt/model/embeddings.py](gpt/model/embeddings.py). The learned table is stored under the checkpoint key `wpe.weight`.
-
-This project deliberately doesn't use **relative** schemes such as RoPE (rotary embeddings, used by Llama and others). RoPE rotates the query and key vectors inside attention by an angle that depends on position, so attention scores depend on the distance between tokens rather than on absolute positions. It's listed as a later experiment.
+- **Order is learned:** `wpe` starts as random noise. After training, neighboring positions are similar (cosine similarity 0.81 at distance 1, 0.46 at 50) and distant ones opposite (−0.32 at 200), even though the model was never told that positions are ordered.
+- **Two options** (`model.pos_emb`): `learned`, a trainable T × C table (the default, as in GPT-2), or `sinusoidal`, a fixed formula with no parameters (right).
+- **In code:** `PositionalEmbedding` in [gpt/model/embeddings.py](gpt/model/embeddings.py).
 
 ---
 
@@ -379,7 +372,7 @@ GPT-2 small itself has 124.4M parameters. The difference is the position table: 
 | [scripts/simulate.py](scripts/simulate.py) | Teacher-forced and free-running walks from the same true prompt, next to the ground truth; `--interactive` steps one token per Enter key | nothing (prints to stdout) |
 | [scripts/plot.py](scripts/plot.py) | Training curves from one or more runs' `log.csv` | `out/training_curves.html`; with `--png`, a static image |
 | [scripts/check_hf_parity.py](scripts/check_hf_parity.py) | Loads OpenAI's GPT-2 into `GPT` and compares logits, predictions, loss and greedy generation with Hugging Face | nothing (prints PASS/FAIL; exits non-zero on mismatch) |
-| [scripts/draw_diagrams.py](scripts/draw_diagrams.py) | Draws the five architecture figures | `artifacts/*.svg` |
+| [scripts/draw_diagrams.py](scripts/draw_diagrams.py) | Draws the six architecture figures (figure 6 reads the learned position table from `out/tiny/ckpt.pt`) | `artifacts/*.svg` |
 
 Useful options:
 - **`train.py`:** `--config` (a name in `configs/` or a path), `--dry_run`, then any number of `section.key=value` overrides. Resume an interrupted run with `train.init_from=resume`. A scratch run refuses to overwrite an existing `ckpt.pt` unless you pass `train.overwrite=true`.
