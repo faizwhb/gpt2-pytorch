@@ -3,7 +3,8 @@
 The report has no dependencies (inline SVG + a little JavaScript, no plotting library):
 four small-multiple line charts (loss, bits per byte, next-token accuracy, learning rate) against
 tokens seen, with a hover crosshair and tooltip, a summary table, and the full data as tables.
-write_png() renders the same report to a static image (e.g. for the README) with headless Chrome.
+write_png() renders the same report to a static image with headless Chrome; write_curves_svg() draws a
+static figure of one run for the README.
 """
 
 import csv
@@ -46,6 +47,88 @@ def write_report(run_dirs: list[Path], out_path: Path) -> Path:
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(page, encoding="utf-8")
+    return out_path
+
+
+def write_curves_svg(run_dir: Path, out_path: Path) -> Path:
+    """A static figure of one run for the README: loss (train and val), next-token accuracy, learning rate."""
+    import math
+
+    rows = read_log(Path(run_dir) / "log.csv")
+    xs = [r["tokens"] / 1e6 for r in rows]  # tokens seen, in millions
+    x_max = xs[-1]
+    BLUE, ORANGE, INK, MUTED, GRID = "#2a78d6", "#eb6834", "#0b0b0b", "#52514e", "#e1e0d9"
+    parts = []
+    add = parts.append
+
+    def text(x, y, s, size=12, anchor="start", color=MUTED, weight="normal"):
+        add(f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" font-size="{size}" fill="{color}" '
+            f'font-weight="{weight}">{html.escape(s)}</text>')
+
+    def panel(x0, y0, w, h, title, y_ticks, y_of, y_label):
+        text(x0, y0 - 12, title, 13, color=INK, weight="600")
+        for v in y_ticks:
+            add(f'<path d="M{x0},{y_of(v):.1f} H{x0 + w}" stroke="{GRID}" stroke-width="1"/>')
+            text(x0 - 6, y_of(v) + 4, y_label(v), 11, "end")
+        add(f'<path d="M{x0},{y0 + h} H{x0 + w}" stroke="#c3c2b7" stroke-width="1"/>')
+        for t in range(0, int(x_max) + 1, 100):
+            text(x0 + t / x_max * w, y0 + h + 16, f"{t}M" if t else "0", 11, "middle")
+        text(x0 + w, y0 + h + 32, "tokens seen", 11, "end")
+
+    def line(x0, w, ys, y_of, color, dash=None, width=2.5):
+        pts = " ".join(f"{x0 + x / x_max * w:.1f},{y_of(y):.1f}" for x, y in zip(xs, ys))
+        d = f' stroke-dasharray="{dash}"' if dash else ""
+        add(f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="{width}" stroke-linejoin="round"{d}/>')
+
+    # loss: log scale, train dashed under val solid
+    PW, PH, TOP, GAP = 260, 200, 104, 66  # panel width and height; all three in one row
+    LX, LY, LW, LH = 70, TOP, PW, PH
+    lo, hi = 1.2, 12.0
+    y_loss = lambda v: LY + (math.log(hi) - math.log(v)) / (math.log(hi) - math.log(lo)) * LH
+    panel(LX, LY, LW, LH, "Loss (log scale)", [1.5, 2, 3, 5, 10], y_loss, lambda v: f"{v:g}")
+    line(LX, LW, [r["val_loss"] for r in rows], y_loss, BLUE, width=3)
+    line(LX, LW, [r["train_loss"] for r in rows], y_loss, ORANGE, "5 4", width=1.6)  # on top: it overlaps val
+    first, last = rows[0], rows[-1]
+    add(f'<circle cx="{LX}" cy="{y_loss(first["val_loss"]):.1f}" r="4" fill="{BLUE}" stroke="#ffffff" stroke-width="2"/>')
+    text(LX + 12, y_loss(first["val_loss"]) + 4, f"{first['val_loss']:.1f}: uniform guess over V tokens", 11, color=INK)
+    ex = LX + LW
+    add(f'<circle cx="{ex}" cy="{y_loss(last["val_loss"]):.1f}" r="4" fill="{BLUE}" stroke="#ffffff" stroke-width="2"/>')
+    text(ex, y_loss(last["val_loss"]) - 30, f"{last['val_loss']:.3f}", 13, "end", INK, "600")
+    text(ex, y_loss(last["val_loss"]) - 14, "train ≈ val: no overfitting", 11, "end")
+    # legend
+    add(f'<path d="M{LX + 150},{LY + 40} H{LX + 174}" stroke="{BLUE}" stroke-width="3"/>')
+    text(LX + 180, LY + 44, "validation", 12, color=INK)
+    add(f'<path d="M{LX + 150},{LY + 60} H{LX + 174}" stroke="{ORANGE}" stroke-width="1.6" stroke-dasharray="5 4"/>')
+    text(LX + 180, LY + 64, "training", 12, color=INK)
+
+    # accuracy
+    AX, AY, AW, AH = LX + PW + GAP, TOP, PW, PH
+    y_acc = lambda v: AY + (1 - v / 0.7) * AH
+    panel(AX, AY, AW, AH, "Next-token accuracy (validation)", [0, 0.2, 0.4, 0.6], y_acc, lambda v: f"{v:.0%}")
+    line(AX, AW, [r["val_acc"] for r in rows], y_acc, BLUE)
+    add(f'<circle cx="{AX + AW}" cy="{y_acc(last["val_acc"]):.1f}" r="4" fill="{BLUE}" stroke="#ffffff" stroke-width="2"/>')
+    text(AX + AW, y_acc(last["val_acc"]) + 20, f"{last['val_acc']:.0%}", 13, "end", INK, "600")
+
+    # learning rate
+    RX, RY, RW, RH = AX + PW + GAP, TOP, PW, PH
+    lr_max = max(r["lr"] for r in rows)
+    y_lr = lambda v: RY + (1 - v / (lr_max * 1.1)) * RH
+    panel(RX, RY, RW, RH, "Learning rate", [0, lr_max / 2, lr_max], y_lr, lambda v: "0" if v == 0 else f"{v:.0e}".replace("e-0", "e-"))
+    line(RX, RW, [r["lr"] for r in rows], y_lr, MUTED)
+    text(RX + 14, y_lr(lr_max * 0.3), "warmup (500 steps)", 11)
+    text(RX + RW * 0.55, y_lr(lr_max * 0.6) - 8, "cosine decay", 11)
+    text(RX + RW, y_lr(last["lr"]) - 8, f"{last['lr']:.0e}".replace("e-0", "e-"), 11, "end")
+
+    W, H = RX + PW + 30, TOP + PH + 52
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
+           f'font-family="system-ui, -apple-system, Segoe UI, sans-serif" role="img" aria-label="Training curves">'
+           f'<rect width="{W}" height="{H}" rx="12" fill="#ffffff"/>'
+           f'<text x="40" y="38" font-size="18" font-weight="600" fill="{INK}">Training the tiny model on TinyStories</text>'
+           f'<text x="40" y="60" font-size="12" fill="{MUTED}">Evaluated every 250 steps on held-out validation text and on training text.</text>'
+           + "".join(parts) + "</svg>\n")
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(svg, encoding="utf-8")
     return out_path
 
 

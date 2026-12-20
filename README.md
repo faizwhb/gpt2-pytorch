@@ -150,19 +150,12 @@ The narrow, simple domain lets a small model learn to write coherent text quickl
 
 ### Results
 
-| Step | Val loss | Val perplexity | Val bits/byte | Next-token accuracy |
-|---|---|---|---|---|
-| 0 | 10.89 | 53,580 | 3.88 | 0.0% |
-| 1,000 | 1.90 | 6.71 | 0.68 | 54.6% |
-| 3,000 | 1.58 | 4.87 | 0.56 | 59.9% |
-| 6,000 | 1.44 | 4.24 | 0.52 | 62.6% |
-| 9,999 | **1.355** | **3.88** | **0.484** | **64.3%** |
+![Training curves of the tiny run: validation and training loss falling from 10.9 to 1.355 and overlapping, next-token accuracy rising to 64%, and the learning rate warming up over 500 steps and then decaying along a cosine to 1e-4](artifacts/training_curves_tiny.svg)
 
-![Training curves of the tiny run: loss, bits per byte, next-token accuracy and learning rate against tokens seen](artifacts/training_curves_tiny.png)
-
-- **Loss:** it falls from 10.9 (a uniform guess over 50,257 tokens) to 2.0 within the first ~25M tokens. After that it improves slowly and steadily to 1.355 as the learning rate decays.
-- **Train vs. val:** the train (dashed) and val (solid) curves lie on top of each other the whole way, so there's no overfitting. That's expected, since no token is seen more than about once.
-- **The metrics** are all views of the same loss: perplexity is `exp(loss)`, and bits per byte is the loss per byte of text rather than per token, which makes it comparable across tokenizers.
+- **Loss:** it falls from 10.9, a uniform guess over all V tokens, to 1.355. Most of the drop happens in the first ~25M tokens.
+- **No overfitting:** the training and validation curves lie on top of each other, as expected when no token is seen more than about once.
+- **Accuracy:** the model's top guess is the correct next token 64% of the time on validation text.
+- **Learning rate:** 500 warmup steps up to 1e-3, then a cosine decay to 1e-4 by the end of training.
 
 A sample from the final checkpoint (prompt "Once upon a time"):
 
@@ -383,7 +376,7 @@ GPT-2 small itself has 124.4M parameters. The difference is the position table: 
 | [scripts/train.py](scripts/train.py) | Trains from a config (`--config tiny`, plus overrides); evaluates, samples and checkpoints as it goes | `out/<run>/ckpt.pt`, `log.csv`, `config.yaml` |
 | [scripts/inference.py](scripts/inference.py) | Loads a checkpoint; generates text (`--mode generate`), or walks through a real story comparing predictions with the true next tokens (`--mode walk`) | nothing (prints to stdout) |
 | [scripts/simulate.py](scripts/simulate.py) | Teacher-forced and free-running walks from the same true prompt, next to the ground truth; `--interactive` steps one token per Enter key | nothing (prints to stdout) |
-| [scripts/plot.py](scripts/plot.py) | Training curves from one or more runs' `log.csv` | `out/training_curves.html`; with `--png`, a static image |
+| [scripts/plot.py](scripts/plot.py) | Training curves from one or more runs' `log.csv` | `out/training_curves.html`; with `--svg`, the README figure |
 | [scripts/check_hf_parity.py](scripts/check_hf_parity.py) | Loads OpenAI's GPT-2 into `GPT` and compares logits, predictions, loss and greedy generation with Hugging Face | nothing (prints PASS/FAIL; exits non-zero on mismatch) |
 | [scripts/draw_diagrams.py](scripts/draw_diagrams.py) | Draws the eight architecture figures (figures 6–8 read the trained model from `out/tiny/ckpt.pt`) | `artifacts/*.svg` |
 

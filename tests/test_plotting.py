@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from gpt.plotting import CHROME_NAMES, MAX_RUNS, find_runs, read_log, write_png, write_report
+from gpt.plotting import CHROME_NAMES, MAX_RUNS, find_runs, read_log, write_curves_svg, write_png, write_report
 from gpt.training.trainer import LOG_COLUMNS
 
 
@@ -64,6 +64,16 @@ class TestPlotting(unittest.TestCase):
         with self.assertRaises(ValueError):
             write_report(find_runs(self.out), self.out / "r.html")
 
+
+    def test_curves_svg(self):
+        """The README figure: valid SVG with the loss, accuracy and learning-rate panels and the final values."""
+        import xml.dom.minidom
+
+        write_log(self.out / "tiny", ROWS)
+        svg = write_curves_svg(self.out / "tiny", self.out / "img" / "curves.svg").read_text()
+        xml.dom.minidom.parseString(svg)
+        for expected in ("Loss (log scale)", "Next-token accuracy", "Learning rate", "3.200", "37%"):
+            self.assertIn(expected, svg)
 
     @unittest.skipUnless(any(shutil.which(n) for n in CHROME_NAMES), "no Chrome/Chromium for PNG export")
     def test_png_export(self):
