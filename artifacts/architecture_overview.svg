@@ -39,7 +39,7 @@
 <path d="M300,132 V158" class="a"/>
 <rect x="180" y="160" width="240" height="54" rx="8" class="emb"/>
 <text x="300" y="183" text-anchor="middle" class="b">Embeddings</text>
-<text x="300" y="202" text-anchor="middle" class="s">token wte[id] + position wpe[t]</text>
+<text x="300" y="202" text-anchor="middle" class="s">token embedding + position embedding</text>
 <path d="M300,214 V598" class="res"/>
 <text x="290" y="246" text-anchor="end" class="s">residual stream</text>
 <text x="290" y="262" text-anchor="end" class="m">(B, T, C)</text>
@@ -78,15 +78,15 @@
 <text x="300" y="635" text-anchor="middle">LayerNorm  ln_f</text>
 <path d="M300,646 V670" class="a"/>
 <rect x="170" y="672" width="260" height="54" rx="8" class="out"/>
-<text x="300" y="695" text-anchor="middle" class="b">Output head  lm_head</text>
-<text x="300" y="714" text-anchor="middle" class="s">logits = h · wteᵀ  (the same wte)</text>
+<text x="300" y="695" text-anchor="middle" class="b">Output head</text>
+<text x="300" y="714" text-anchor="middle" class="s">× embedding matrixᵀ  (C × V)</text>
 <path d="M300,726 V748" class="a"/>
 <rect x="215" y="750" width="170" height="30" rx="15" class="data"/>
 <text x="300" y="770" text-anchor="middle">logits  (B, T, V)</text>
 <path d="M300,780 V800" class="a"/>
 <text x="300" y="820" text-anchor="middle">softmax → p(next token) at each position</text>
 <path d="M180,187 H60 V699 H168" class="at"/>
-<text x="48" y="443" text-anchor="middle" class="tie" transform="rotate(-90 48 443)">shared: one V × C matrix wte, used at the input and the output</text>
+<text x="48" y="443" text-anchor="middle" class="tie" transform="rotate(-90 48 443)">shared: the same V × C embedding matrix at the input and the output</text>
 <text x="40" y="856" text-anchor="start" class="s">Each block reads the stream and adds its update Δ back; the stream is never overwritten, so every block</text>
 <text x="40" y="872" text-anchor="start" class="s">(and the output head) sees the embeddings plus the sum of all earlier updates. Figure 2 shows what Δ is.</text>
 </svg>

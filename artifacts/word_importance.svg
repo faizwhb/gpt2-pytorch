@@ -33,8 +33,8 @@
 
 <rect width="980" height="558" rx="12" class="bg"/>
 <text x="40" y="38" text-anchor="start" class="t">What happens to the prediction when one earlier word is replaced?</text>
-<text x="40" y="60" text-anchor="start" class="s">p(correct word) is the model&#x27;s probability for the correct next word: the softmax over the scores h · wte[v] of all V tokens,</text>
-<text x="40" y="76" text-anchor="start" class="s">where h is the model&#x27;s final vector at the last word. Each perturbed input replaces one earlier word with “it” (orange); the model is then run again.</text>
+<text x="40" y="60" text-anchor="start" class="s">p(correct word) is the model&#x27;s probability for the correct next word (logits + softmax, figure 6).</text>
+<text x="40" y="76" text-anchor="start" class="s">Each perturbed input replaces one earlier word with “it” (orange); the model is then run again.</text>
 <text x="130" y="112" text-anchor="end" class="s b">changed</text>
 <text x="144" y="112" text-anchor="start" class="s b">sentence given to the model</text>
 <text x="644" y="112" text-anchor="start" class="s b">p(dog)</text>

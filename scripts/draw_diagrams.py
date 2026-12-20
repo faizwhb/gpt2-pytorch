@@ -105,7 +105,7 @@ SX = 300  # x of the residual stream
 d.rect(210, 98, 180, 34, "data", 17); d.text(SX, 120, "token ids  (B, T)")
 d.path(f"M{SX},132 V158")
 d.rect(180, 160, 240, 54, "emb"); d.text(SX, 183, "Embeddings", "b")
-d.text(SX, 202, "token wte[id] + position wpe[t]", "s")
+d.text(SX, 202, "token embedding + position embedding", "s")
 d.path(f"M{SX},214 V598", "res")
 d.text(SX - 10, 246, "residual stream", "s", "end"); d.text(SX - 10, 262, "(B, T, C)", "m", "end")
 
@@ -124,8 +124,8 @@ d.text(625, 536, "N = n_layer", "s", "start")
 d.path(f"M{SX},598 V612")
 d.rect(210, 614, 180, 32, "ln"); d.text(SX, 635, "LayerNorm  ln_f")
 d.path(f"M{SX},646 V670")
-d.rect(170, 672, 260, 54, "out"); d.text(SX, 695, "Output head  lm_head", "b")
-d.text(SX, 714, "logits = h · wteᵀ  (the same wte)", "s")
+d.rect(170, 672, 260, 54, "out"); d.text(SX, 695, "Output head", "b")
+d.text(SX, 714, "× embedding matrixᵀ  (C × V)", "s")
 d.path(f"M{SX},726 V748")
 d.rect(215, 750, 170, 30, "data", 15); d.text(SX, 770, "logits  (B, T, V)")
 d.path(f"M{SX},780 V800")
@@ -133,7 +133,7 @@ d.text(SX, 820, "softmax → p(next token) at each position", "", "middle")
 # weight tying
 d.path("M180,187 H60 V699 H168", "at")
 d.add('<text x="48" y="443" text-anchor="middle" class="tie" transform="rotate(-90 48 443)">'
-      'shared: one V × C matrix wte, used at the input and the output</text>')
+      'shared: the same V × C embedding matrix at the input and the output</text>')
 d.text(40, 856, "Each block reads the stream and adds its update Δ back; the stream is never overwritten, so every block", "s", "start")
 d.text(40, 872, "(and the output head) sees the embeddings plus the sum of all earlier updates. Figure 2 shows what Δ is.", "s", "start")
 d.save("architecture_overview.svg")
@@ -400,7 +400,7 @@ def position_similarity_figure(ckpt_path: Path):
     SIZE, GAP, X0 = 200, 52, 70
     d = SVG(X0 + 3 * SIZE + 2 * GAP + 80, 420, "Similarity between position vectors")
     d.text(40, 38, "Position embeddings: how similar is position i to position j?", "t", "start")
-    d.text(40, 60, "Cosine similarity of wpe[i] and wpe[j], for i, j = 0 … T−1, before and after training.", "s", "start")
+    d.text(40, 60, "Cosine similarity of the position embeddings of positions i and j, for i, j = 0 … T−1, before and after training.", "s", "start")
     for p, (title, sim) in enumerate(panels):
         x0, y0 = X0 + p * (SIZE + GAP), 104
         d.text(x0 + SIZE / 2, y0 - 12, title, "b")
@@ -549,8 +549,8 @@ def word_importance_figure(ckpt_path: Path):
     n_rows = sum(1 + len(r[2]) for r in IMPORTANCE_EXAMPLES)
     d = SVG(980, 150 + n_rows * 30 + len(IMPORTANCE_EXAMPLES) * 34 + 40, "What happens when one word is replaced")
     d.text(40, 38, "What happens to the prediction when one earlier word is replaced?", "t", "start")
-    d.text(40, 60, "p(correct word) is the model's probability for the correct next word: the softmax over the scores h · wte[v] of all V tokens,", "s", "start")
-    d.text(40, 76, f"where h is the model's final vector at the last word. Each perturbed input replaces one earlier word with “{FILLER.strip()}” (orange); the model is then run again.", "s", "start")
+    d.text(40, 60, "p(correct word) is the model's probability for the correct next word (logits + softmax, figure 6).", "s", "start")
+    d.text(40, 76, f"Each perturbed input replaces one earlier word with “{FILLER.strip()}” (orange); the model is then run again.", "s", "start")
 
     y = 112
     for text, target, replace in IMPORTANCE_EXAMPLES:

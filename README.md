@@ -40,7 +40,7 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 - **Residual stream:** a `(B, T, C)` tensor, one C-dimensional vector per token, runs from the embeddings straight to the output.
 - **Blocks:** each block reads the stream and **adds** its update back (`x = x + Δ(x)`); it never replaces it. Block 2 therefore sees the embeddings plus block 1's update, and so on, and the output head sees the sum of everything. These additions are the residual connections. They also give gradients a direct path back to every layer, which is what makes deep stacks trainable.
 - **Output head:** after the last block, a final LayerNorm and the output head turn each vector into V scores (logits).
-- **Shared input and output embedding:** the model has **one** V × C matrix, `wte`, used at both ends. The input looks up a token's vector in it (row *id*). The output scores every token against it (`logits = h · wteᵀ`). In code the output layer doesn't have its own weight: `self.lm_head.weight = self.wte.weight`. This is called weight tying, and GPT-2 does it too. It saves V × C parameters: without it `tiny` would have 49.3M instead of 30.0M. It's on by default and can be turned off with `model.tie_embeddings=false`.
+- **Shared input and output embedding:** the same V × C embedding matrix turns token ids into token embeddings at the input (figure 5) and token embeddings back into logits at the output (figure 6). This is weight tying, as in GPT-2: in code, `self.lm_head.weight = self.wte.weight`. It's on by default and can be turned off with `model.tie_embeddings=false`.
 - **In code:** `GPT` in [gpt/model/gpt.py](gpt/model/gpt.py). `forward` is the loop `for block in self.blocks: x = block(x)`.
 
 ### Figure 2: one transformer block
@@ -144,11 +144,11 @@ These figures look inside the trained `tiny` model from the previous section.
 
 ### Figure 7: positional embeddings
 
-Attention weighs tokens by how well their content matches; it has no notion of order of its own. So each position *t* gets a vector `wpe[t]`, added to the token's vector: `x = wte[id] + wpe[t]`. The same word then enters the model differently at different positions.
+Attention weighs tokens by how well their content matches; it has no notion of order of its own. So each position gets a position embedding, which is added to the token embedding (figure 5). The same word then enters the model differently at different positions.
 
 ![Cosine similarity between position vectors: before training all pairs are unrelated; after training, nearby positions are similar and distant positions opposite; the sinusoidal table, for reference, is most similar along the diagonal and stays positive](artifacts/position_similarity.svg)
 
-- **Before training (left):** `wpe` is random, so every pair of positions is unrelated, with similarity ≈ 0.
+- **Before training (left):** the position embeddings are random, so every pair of positions is unrelated, with similarity ≈ 0.
 - **After training (middle):** neighboring positions are similar (cosine similarity 0.81 at distance 1, 0.46 at 50) and distant ones opposite (−0.32 at 200). The model learned that positions are ordered without ever being told.
 - **Two options** (`model.pos_emb`): `learned`, a trainable T × C table (the default, as in GPT-2), or `sinusoidal`, a fixed formula with no parameters (right, for reference).
 - **In code:** `PositionalEmbedding` in [gpt/model/embeddings.py](gpt/model/embeddings.py).
@@ -165,7 +165,7 @@ Attention weighs tokens by how well their content matches; it has no notion of o
 
 ![Two sentences, each run as the original and as perturbed copies with one earlier word replaced by "it": replacing the verb or the noun collapses the probability of the correct next word, while replacing other words leaves it unchanged](artifacts/word_importance.svg)
 
-- **The experiment:** for each sentence, make perturbed copies that each replace one earlier word with "it", run the model on each, and compare p(correct word) with the original. Here p is the softmax over the scores `h · wte[v]` of all V tokens (figure 6), and `h` is the model's final vector at the last word.
+- **The experiment:** for each sentence, make perturbed copies that each replace one earlier word with "it", run the model on each, and compare p(correct word) with the original. Here p comes from the logits + softmax at the output (figure 6).
 - **The verb and the noun carry the prediction:**
   - Replacing "pet" drops p(dog) from 99% to 0.4%, and the model guesses "next" instead.
   - Replacing "dog" drops it to 28%: the model still expects an animal but isn't sure which.
