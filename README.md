@@ -154,6 +154,8 @@ Attention weighs tokens by how well their content matches; it has no notion of o
 
 ### Context length vs Attention
 
+To predict the next word, the last token looks back at earlier tokens through attention. An interesting question to ask is how far back it looks: does every layer use the whole context, or do some layers only look at the last few words?
+
 ![One histogram per layer of how many tokens back each prediction needs to cover 90% of its attention: layer 2 is a narrow spike around 12 tokens, layers 3 and 4 wider, layers 5 and 6 spread from about 26 to 140 tokens, and layer 1 sits near the far end](artifacts/attention_by_layer.svg)
 
 - **Reach:** for each token predicting the next one, the number of tokens back that hold 90% of its attention (averaged over heads), measured on validation text. Each layer gets one histogram; the black line is the median.
