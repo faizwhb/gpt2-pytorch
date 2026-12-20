@@ -37,20 +37,18 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 
 ![GPT-2 architecture overview: the embeddings start the residual stream; N transformer blocks each read the stream and add their update back to it; then a final LayerNorm and the output head, which shares its weights with the token embedding, produce logits](artifacts/architecture_overview.svg)
 
-- **Residual stream:** a `(B, T, C)` tensor, one C-dimensional vector per token, runs from the embeddings straight to the output.
-- **Blocks:** each block reads the stream and **adds** its update back (`x = x + Δ(x)`); it never replaces it. Block 2 therefore sees the embeddings plus block 1's update, and so on, and the output head sees the sum of everything. These additions are the residual connections. They also give gradients a direct path back to every layer, which is what makes deep stacks trainable.
-- **Output head:** after the last block, a final LayerNorm and the output head turn each vector into V scores (logits).
-- **Shared input and output embedding:** the same V × C embedding matrix turns token ids into token embeddings at the input (figure 5) and token embeddings back into logits at the output (figure 6). This is weight tying, as in GPT-2: in code, `self.lm_head.weight = self.wte.weight`. It's on by default and can be turned off with `model.tie_embeddings=false`.
-- **In code:** `GPT` in [gpt/model/gpt.py](gpt/model/gpt.py). `forward` is the loop `for block in self.blocks: x = block(x)`.
+- **Residual stream:** one C-dimensional vector per token, running from the embeddings to the output head.
+- **Blocks:** each block reads the stream and adds its update back (`x = x + Δ(x)`), so every later block sees the embeddings plus all earlier updates.
+- **Output head:** a final LayerNorm, then multiplying by the transposed embedding matrix, gives V logits per token.
+- **Shared embedding matrix:** the same V × C matrix is used at the input (figure 5) and the output (figure 6).
 
 ### Figure 2: one transformer block
 
 ![One transformer block: LayerNorm then multi-head attention, added to the residual stream; then LayerNorm then the MLP, added to the residual stream](artifacts/transformer_block.svg)
 
-- **Two sublayers:** a block's update Δ is two residual additions in a row: first **attention**, where tokens exchange information, then the **MLP**, where each token is processed on its own.
-- **Pre-LayerNorm:** each sublayer normalizes its input first (`ln_1`, `ln_2`), while the stream itself is never normalized inside the block. This is the layout GPT-2 introduced, and it trains more stably than the original Transformer's norm-after-add.
-- **MLP:** widens each vector to 4C, applies GELU, and projects back to C.
-- **In code:** `Block` in [gpt/model/gpt.py](gpt/model/gpt.py) (its `forward` is exactly the two lines on the left of the figure), `MLP` in [gpt/model/mlp.py](gpt/model/mlp.py).
+- **Attention:** tokens exchange information.
+- **MLP:** each token is processed on its own.
+- Each one normalizes its input with a LayerNorm and adds its output back to the stream.
 
 ### Figure 3: multi-head causal self-attention
 

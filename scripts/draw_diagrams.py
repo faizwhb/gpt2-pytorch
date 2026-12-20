@@ -97,9 +97,9 @@ class SVG:
 # ---------------------------------------------------------------------------------------------------------
 # 1. Overview: the stack of blocks on the residual stream
 # ---------------------------------------------------------------------------------------------------------
-d = SVG(780, 900, "GPT-2 architecture overview")
-d.text(40, 38, "GPT-2 architecture (the GPT class in gpt/model/)", "t", "start")
-d.text(40, 60, "B batch · T sequence length · C width (n_embd) · N blocks (n_layer) · V vocabulary size", "s", "start")
+d = SVG(780, 850, "GPT-2 architecture overview")
+d.text(40, 38, "GPT-2 architecture", "t", "start")
+d.text(40, 60, "B batch · T sequence length · C width · N blocks · V vocabulary size", "s", "start")
 
 SX = 300  # x of the residual stream
 d.rect(210, 98, 180, 34, "data", 17); d.text(SX, 120, "token ids  (B, T)")
@@ -119,7 +119,6 @@ for label, y in BLOCKS:
     d.add(f'<text x="{SX - 22}" y="{y + 52}" text-anchor="end" class="mb">x = x + Δ'
           f'<tspan baseline-shift="sub" style="font-size:10px">{label}</tspan>(x)</text>')
 d.text(520, 480, "⋮", "b"); d.text(SX - 22, 484, "⋮", "b", "end")
-d.text(625, 536, "N = n_layer", "s", "start")
 
 d.path(f"M{SX},598 V612")
 d.rect(210, 614, 180, 32, "ln"); d.text(SX, 635, "LayerNorm  ln_f")
@@ -134,16 +133,13 @@ d.text(SX, 820, "softmax → p(next token) at each position", "", "middle")
 d.path("M180,187 H60 V699 H168", "at")
 d.add('<text x="48" y="443" text-anchor="middle" class="tie" transform="rotate(-90 48 443)">'
       'shared: the same V × C embedding matrix at the input and the output</text>')
-d.text(40, 856, "Each block reads the stream and adds its update Δ back; the stream is never overwritten, so every block", "s", "start")
-d.text(40, 872, "(and the output head) sees the embeddings plus the sum of all earlier updates. Figure 2 shows what Δ is.", "s", "start")
 d.save("architecture_overview.svg")
 
 # ---------------------------------------------------------------------------------------------------------
 # 2. One transformer block
 # ---------------------------------------------------------------------------------------------------------
-d = SVG(780, 580, "One transformer block")
-d.text(40, 38, "One transformer block (Block in gpt/model/gpt.py)", "t", "start")
-d.text(40, 60, "Pre-LayerNorm: each sublayer normalizes its input, and its output is added to the residual stream.", "s", "start")
+d = SVG(780, 550, "One transformer block")
+d.text(40, 38, "One transformer block", "t", "start")
 
 SX = 300
 d.rect(130, 82, 340, 34, "data", 17); d.text(SX, 104, "x  from the previous block (or the embeddings)")
@@ -167,7 +163,6 @@ d.path(f"M500,401 V428 H{SX + 14}"); d.plus(SX, 428)
 d.text(SX - 22, 432, "x = x + mlp(ln_2(x))", "mb", "end")
 d.path(f"M{SX},478 V490")
 d.rect(130, 492, 340, 34, "data", 17); d.text(SX, 514, "x  to the next block (or ln_f)")
-d.text(40, 556, "Together the two additions are this block's update in figure 1:  Δ(x) = attn(…) + mlp(…), and the block outputs x + Δ(x).", "s", "start")
 d.save("transformer_block.svg")
 
 # ---------------------------------------------------------------------------------------------------------
