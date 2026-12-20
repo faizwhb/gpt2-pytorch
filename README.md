@@ -179,7 +179,7 @@ A model can be run on a known story in two ways, which differ in where each inpu
 
 ### Parity check: same weights, same outputs
 
-This tests the code, not training. `scripts/check_hf_parity.py` loads OpenAI's published GPT-2 (124M) weights into both this project's `GPT` class and Hugging Face's `GPT2LMHeadModel`, and gives both the same text. They have the same number of parameters (124,439,808), their outputs agree to within 0.0002 (float32 rounding), and they produce the same top prediction at every position, the same loss and the same generated text. So the hand-written model computes exactly what GPT-2 computes. The conversion is in [gpt/model/pretrained.py](gpt/model/pretrained.py).
+Every weight in this project's `GPT` class has the same shape as in OpenAI's GPT-2, so its weights load directly, and the outputs then match Hugging Face's `GPT2LMHeadModel` up to float32 rounding: the architecture is exactly GPT-2 (`scripts/check_hf_parity.py`).
 
 ### `tiny` vs. OpenAI's GPT-2 on TinyStories
 
