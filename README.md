@@ -96,13 +96,13 @@ Attention weighs tokens by how well their content matches; it has no notion of o
 - **Two options** (`model.pos_emb`): `learned`, a trainable T × C table (the default, as in GPT-2), or `sinusoidal`, a fixed formula with no parameters (right).
 - **In code:** `PositionalEmbedding` in [gpt/model/embeddings.py](gpt/model/embeddings.py).
 
-### Figure 7: where each layer attends
+### Figure 7: how far back each layer attends
 
-![One attention heatmap per layer, query position against key position, averaged over validation text: layer 2 is a thin diagonal band, layers 3 and 4 a wider band, and layers 1, 5 and 6 spread over the whole past](artifacts/attention_by_layer.svg)
+![For each layer, the share of the predicting token's attention that falls on its most recent k tokens: layer 2 reaches 90% within 13 tokens, layers 5 and 6 need about 100, and layer 1 does not reach 90% within 128](artifacts/attention_by_layer.svg)
 
-- **Sliding window:** layer 2 attends in a thin band along the diagonal; its orange line, which encloses 90% of each row's attention, hugs the diagonal. 93% of its attention lands on the last 16 tokens, on average 5 back. The band widens in layers 3 and 4.
-- **Far back:** layers 1, 5 and 6 spread over the whole past, on average 36–55 tokens back. For example, reading "…Do you want to", layer 5 puts 40% of its attention on the word "race" 21 tokens earlier, which is why the model predicts "race" (99%).
-- **Link to figure 6:** a band is what the position vectors make easy. Nearby positions have similar vectors, so a layer can learn to prefer recent tokens.
+- **What's measured:** on validation text, every token that predicts the next one (t − 1 → t), and how much of its attention falls on its most recent *k* tokens, averaged over heads. Where a curve reaches 100%, nothing further back gets attention.
+- **Sliding window:** layer 2 puts 90% of its attention on the last 13 tokens.
+- **Far back:** layers 5 and 6 need about 100 tokens for 90%, and layer 1 still puts 14% of its attention more than 128 tokens back.
 
 ### Figure 8: which words matter for the next word
 
@@ -110,7 +110,7 @@ Attention weighs tokens by how well their content matches; it has no notion of o
 
 - **Method (occlusion):** replace one earlier word at a time with "it" and measure how much the probability of the correct next word drops. Replacing rather than deleting keeps every other word at its position.
 - **Two words carry the prediction:** the verb ("pet", "picked") says what kind of word comes next, and the earlier noun ("dog", "key") says which one. Words like "big", "park" or "garden" barely matter.
-- **Attention is not importance:** figure 7 shows where layers look; this shows what the prediction actually depends on.
+- **Attention is not importance:** figure 7 shows how far layers look; this shows what the prediction actually depends on.
 
 ---
 

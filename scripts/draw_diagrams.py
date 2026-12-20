@@ -5,7 +5,7 @@
     artifacts/attention.svg               multi-head causal self-attention, step by step with tensor shapes
     artifacts/embedding_matrix.svg        token ids -> vectors (one-hot x wte) and back (h x wte^T), one shared matrix
     artifacts/position_similarity.svg     how similar position vectors are: learned (from --ckpt) vs. sinusoidal
-    artifacts/attention_by_layer.svg      attention maps per layer, averaged over validation text (--ckpt, data/)
+    artifacts/attention_by_layer.svg      how far back each layer attends: cumulative attention by distance (--ckpt, data/)
     artifacts/word_importance.svg         which earlier words the next-word prediction depends on, by occlusion (--ckpt)
     artifacts/input_output.svg            token ids -> embeddings, and hidden state -> logits -> next token
 
@@ -450,37 +450,40 @@ def position_similarity_figure(ckpt_path: Path):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# 7. Where each layer attends: attention maps (query i x key j), averaged over heads and validation text
+# 7. How far back each layer attends: cumulative attention of the predicting token (needs ckpt + val data)
 # ---------------------------------------------------------------------------------------------------------
-NEAR = 16  # "local" = within this many tokens back
+HISTORY = 128  # every prediction measured has this many tokens before it
+SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300"]  # categorical slots 1-6
 
 
 def attention_by_layer_figure(ckpt_path: Path, data_dir: Path, n_windows: int = 64):
-    import base64
-    import io
     import math
     import sys
 
-    import numpy as np
     import torch
     import torch.nn.functional as F
-    from PIL import Image
 
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from gpt.data import TokenLoader
     from gpt.training.checkpoint import load_checkpoint, model_from_checkpoint
 
     model = model_from_checkpoint(load_checkpoint(ckpt_path)).eval()
-    T = model.config.seq_len
-    sums = [torch.zeros(T, T) for _ in model.blocks]
+    T, K = model.config.seq_len, HISTORY
+    sums = [torch.zeros(K + 1) for _ in model.blocks]
+    count = [0]
 
-    def forward_keeping_weights(self, x):  # same math as CausalSelfAttention.forward, but keeps the weights
+    def forward_keeping_weights(self, x):  # same math as CausalSelfAttention.forward, plus the measurement
         B, T_, C = x.shape
         q, k, v = self.c_attn(x).split(C, dim=2)
         q, k, v = (t.view(B, T_, self.n_head, self.head_dim).transpose(1, 2) for t in (q, k, v))
         att = (q @ k.transpose(-2, -1)) / math.sqrt(self.head_dim)
         att = F.softmax(att.masked_fill(~self.mask[:, :, :T_, :T_], float("-inf")), dim=-1)
-        sums[self.layer_index] += att.mean(dim=1).sum(dim=0)  # average over heads, sum over the batch
+        rows = att.mean(dim=1)[:, K:, :]  # predicting tokens at positions K..T-1, averaged over heads
+        keys = torch.arange(K, T_)[:, None] - torch.arange(K + 1)[None, :]  # 0, 1, ..., K tokens back
+        back = torch.gather(rows, 2, keys.expand(B, -1, -1))  # back[..., d] = attention d tokens back
+        sums[self.layer_index] += back.cumsum(dim=-1).sum(dim=(0, 1))
+        if self.layer_index == 0:
+            count[0] += back.shape[0] * back.shape[1]
         return self.c_proj((att @ v).transpose(1, 2).contiguous().view(B, T_, C))
 
     for i, blk in enumerate(model.blocks):
@@ -491,54 +494,41 @@ def attention_by_layer_figure(ckpt_path: Path, data_dir: Path, n_windows: int = 
     with torch.no_grad():
         for _ in range(n_windows // 16):
             model(loader.get_batch()[0])
-    maps = [(m / n_windows).numpy() for m in sums]
+    curves = [(c / count[0]).tolist() for c in sums]  # curves[l][k-1] = share within the last k tokens
 
-    dist = np.arange(T)[:, None] - np.arange(T)[None, :]
-    late = slice(T // 2, T)  # queries that can look back at least T/2 tokens
+    def k90(curve):
+        return next((k + 1 for k, v in enumerate(curve) if v >= 0.9), None)
 
-    def stats(m):
-        rows = m[late]
-        within = rows[(dist[late] >= 0) & (dist[late] < NEAR)].sum() / rows.shape[0]
-        mean_back = (rows * dist[late].clip(min=0)).sum() / rows.shape[0]
-        return within, mean_back
-
-    def heatmap_uri(m):  # sequential blue on a log scale: three decades below the layer's 99th percentile
-        hi = np.quantile(m[m > 0], 0.99)
-        lo = hi / 1000
-        v = np.clip((np.log(np.maximum(m, lo)) - np.log(lo)) / (np.log(hi) - np.log(lo)), 0, 1)
-        v = np.where(m > 0, v, 0)[..., None]
-        light, dark = np.array([252, 252, 251.]), np.array([16, 66, 129.])
-        rgb = light + v * (dark - light)
-        buf = io.BytesIO()
-        Image.fromarray(rgb.astype(np.uint8)).save(buf, format="PNG", optimize=True)
-        return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
-
-    SIZE, GAP, ROW = 200, 46, 106  # ROW: space below each heatmap for its labels
-    d = SVG(40 + 3 * SIZE + 2 * GAP + 60, 120 + 2 * (SIZE + ROW) + 10, "Where each layer attends")
-    d.text(40, 38, "Where each layer attends: some read a sliding window, others reach far back", "t", "start")
-    d.text(40, 60, "Attention from query position i to key position j, averaged over heads and validation text.", "s", "start")
-    d.text(40, 76, "Darker = more attention (log scale, per layer). Orange line: 90% of each row's attention lies between it and the diagonal.", "s", "start")
-    for li, m in enumerate(maps):
-        r, c = divmod(li, 3)
-        x0, y0 = 60 + c * (SIZE + GAP), 120 + r * (SIZE + ROW)
-        within, mean_back = stats(m)
-        d.text(x0, y0 - 10, f"layer {li + 1}", "b", "start")
-        d.add(f'<image x="{x0}" y="{y0}" width="{SIZE}" height="{SIZE}" href="{heatmap_uri(m)}" style="image-rendering:pixelated"/>')
-        d.add(f'<rect x="{x0}" y="{y0}" width="{SIZE}" height="{SIZE}" fill="none" stroke="#c3c2b7"/>')
-        # threshold line: for each query row, the key position that encloses 90% of its attention
-        pts = []
-        for i in range(0, T, 4):
-            cum = np.cumsum(m[i, : i + 1][::-1])  # attention summed from the diagonal leftwards
-            j = i - int(np.searchsorted(cum, 0.9 * cum[-1]))
-            pts.append(f"{x0 + (j + 0.5) * SIZE / T:.1f},{y0 + (i + 0.5) * SIZE / T:.1f}")
-        d.add(f'<polyline points="{" ".join(pts)}" fill="none" stroke="#eb6834" stroke-width="1.8" stroke-linejoin="round"/>')
-        d.text(x0 - 6, y0 + 12, "0", "m", "end"); d.text(x0 - 6, y0 + SIZE, "T−1", "m", "end")
-        d.text(x0 - 6, y0 + SIZE / 2 + 4, "i", "mb", "end")
-        d.text(x0, y0 + SIZE + 14, "0", "m", "start"); d.text(x0 + SIZE, y0 + SIZE + 14, "T−1", "m", "end")
-        d.text(x0 + SIZE / 2, y0 + SIZE + 14, "j", "mb")
-        d.text(x0, y0 + SIZE + 34, f"{within:.0%} within the last {NEAR} tokens", "s", "start")
-        d.text(x0, y0 + SIZE + 50, f"on average {mean_back:.0f} tokens back", "s", "start")
-    d.text(40, d.h - 18, "Layer 2 is a thin diagonal band, a sliding window; the band widens in layers 3 and 4; layers 1, 5 and 6 reach all the way back.", "s", "start")
+    d = SVG(800, 490, "How far back each layer attends")
+    d.text(40, 38, "How far back does each layer attend?", "t", "start")
+    d.text(40, 60, f"Validation text, {count[0]:,} predictions: for each token predicting the next one, the share of its attention", "s", "start")
+    d.text(40, 76, "(averaged over heads) on the most recent k tokens. Where a curve reaches 100%, nothing further back gets attention.", "s", "start")
+    L, R, TOP, BOT = 90, 560, 100, 380
+    X = lambda k: L + math.log2(k) / math.log2(K) * (R - L)
+    Y = lambda v: BOT - v * (BOT - TOP)
+    for v in (0, 0.25, 0.5, 0.75, 1.0):
+        d.add(f'<path d="M{L},{Y(v):.1f} H{R}" stroke="{"#c3c2b7" if v == 0 else "#e1e0d9"}" stroke-width="1"/>')
+        d.text(L - 8, Y(v) + 4, f"{v:.0%}", "m", "end")
+    for k in (1, 2, 4, 8, 16, 32, 64, 128):
+        d.text(X(k), BOT + 18, str(k), "m")
+    d.text((L + R) / 2, BOT + 38, "k: the most recent tokens included (the predicting token itself counts as 1)", "s")
+    d.add(f'<text x="{L - 52}" y="{(TOP + BOT) / 2}" text-anchor="middle" class="s" '
+          f'transform="rotate(-90 {L - 52} {(TOP + BOT) / 2})">share of attention</text>')
+    for li, curve in enumerate(curves):
+        pts = " ".join(f"{X(k):.1f},{Y(v):.1f}" for k, v in zip(range(1, K + 1), curve))
+        d.add(f'<polyline points="{pts}" fill="none" stroke="{SERIES[li]}" stroke-width="2" stroke-linejoin="round"/>')
+    # legend, ordered from most local to most far-reaching
+    order = sorted(range(len(curves)), key=lambda li: (k90(curves[li]) or 10 ** 6))
+    d.text(590, TOP + 4, "90% of attention within", "s", "start")
+    for r, li in enumerate(order):
+        y = TOP + 28 + r * 24
+        d.add(f'<path d="M590,{y - 4} H612" stroke="{SERIES[li]}" stroke-width="2.5"/>')
+        k = k90(curves[li])
+        d.text(620, y, f"layer {li + 1}", "b", "start")
+        d.text(680, y, f"the last {k} tokens" if k else f"not within {K}", "s", "start")
+    loc, far = order[0], order[-1]
+    d.text(40, 462, f"Layer {loc + 1} puts 90% of its attention on the last {k90(curves[loc])} tokens: a sliding window. Layer {far + 1} still puts "
+                    f"{1 - curves[far][-1]:.0%} of it more than {K} tokens back.", "s", "start")
     d.save("attention_by_layer.svg")
 
 
