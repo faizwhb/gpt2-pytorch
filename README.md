@@ -59,12 +59,12 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 - **Causal mask:** it sets scores for *future* positions to −∞, so after the softmax they get weight 0. This is what makes it a language model: position *i* can't peek at token *i+1*.
 - **Mix and merge:** each position's output is a weighted average of the value vectors it can see. The heads are concatenated back to C and mixed by `c_proj`.
 
-### Figure 4: causal masking
+### Causal Masking
 
 ![The causal mask on one real attention head: the raw scores for every pair of words, then the scores for future words set to minus infinity, then the softmax, which turns those into zeros and leaves a lower-triangular matrix whose rows sum to 1](artifacts/causal_mask.svg)
 
-- **Why it's needed:** the raw scores (1) include every pair of words, future ones too. Here "saw" gives its highest score to "dog", which comes after it.
-- **What it does:** the mask sets every future score to −∞ (2), so after the softmax its weight is 0 (3). Each row then attends only to the current and earlier words, giving a lower-triangular matrix.
+- Each token attends only to itself and past tokens, not future ones.
+- The mask sets every future score to −∞ (2), so after the softmax its weight is 0 (3). This gives a lower-triangular matrix.
 
 ### Figure 5: from token IDs to embeddings
 
