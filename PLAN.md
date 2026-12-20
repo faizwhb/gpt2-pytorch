@@ -191,7 +191,7 @@ Bugs the tests found:
    On TinyStories val, `tiny` (30M) reaches loss 1.352 vs. OpenAI GPT-2 (124M) 2.618: the in-domain specialist wins.
 10. ✓ Training curves: `scripts/plot.py` → `out/training_curves.html` (summary table, loss / bits-per-byte / accuracy / LR charts, data tables; several runs per report);
     `--png` exports a static image, used for the curves in the README (`artifacts/training_curves_tiny.png`)
-11. ✓ Architecture diagrams (`scripts/draw_diagrams.py` → `artifacts/*.svg`): overview, multi-head attention, input/output layers
+11. ✓ Architecture diagrams (`scripts/draw_diagrams.py` → `artifacts/*.svg`): overview (blocks on the residual stream), one transformer block, multi-head attention, input/output layers
 12. ☐ Train `gpt2` (124M), on TinyStories first
 13. ☐ FineWeb-Edu data prep and a `gpt2` run on it
 14. ☐ Architecture experiments with the config system (depth vs. width, learned vs. sinusoidal positions, optimizers), compared in one plot report

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="930" viewBox="0 0 800 930" role="img" aria-label="GPT-2 architecture overview">
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="900" viewBox="0 0 780 900" role="img" aria-label="GPT-2 architecture overview">
 <title>GPT-2 architecture overview</title>
 <style>
   text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #0b0b0b; }
@@ -17,7 +17,7 @@
   .mlp { fill: #fdf3d8; stroke: #eda100; stroke-width: 1.5; }
   .ln { fill: #f3f2ef; stroke: #898781; stroke-width: 1.5; }
   .out { fill: #efedfb; stroke: #6250d6; stroke-width: 1.5; }
-  .frame { fill: #fbfbfa; stroke: #c3c2b7; stroke-width: 1.5; stroke-dasharray: 6 4; }
+  .blk { fill: #f6f5f2; stroke: #52514e; stroke-width: 1.5; }
   .a { stroke: #52514e; stroke-width: 1.5; fill: none; marker-end: url(#ah); }
   .at { stroke: #6250d6; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; marker-end: url(#aht); }
   .res { stroke: #c3c2b7; stroke-width: 6; fill: none; stroke-linecap: round; }
@@ -29,70 +29,63 @@
     <path d="M0,0 L10,5 L0,10 z" fill="#6250d6"/></marker>
 </defs>
 
-<rect width="800" height="930" rx="12" class="bg"/>
+<rect width="780" height="900" rx="12" class="bg"/>
 <text x="40" y="38" text-anchor="start" class="t">GPT-2 architecture (the GPT class in gpt/model/)</text>
 <text x="40" y="60" text-anchor="start" class="s">B batch · T sequence length · C width (n_embd) · V vocabulary (50,257)</text>
-<text x="40" y="76" text-anchor="start" class="s">tiny: C = 384, 6 blocks, 6 heads, T ≤ 256    ·    GPT-2 small: C = 768, 12 blocks, 12 heads, T ≤ 1024</text>
-<rect x="140" y="100" width="180" height="34" rx="17" class="data"/>
-<text x="230" y="122" text-anchor="middle">token ids  (B, T)</text>
-<rect x="390" y="100" width="180" height="34" rx="17" class="data"/>
-<text x="480" y="122" text-anchor="middle">positions 0 … T−1</text>
-<path d="M230,134 V160" class="a"/>
-<path d="M480,134 V160" class="a"/>
-<rect x="120" y="162" width="220" height="54" rx="8" class="emb"/>
-<text x="230" y="185" text-anchor="middle" class="b">Token embedding  wte</text>
-<text x="230" y="204" text-anchor="middle" class="m">table  V × C</text>
-<rect x="370" y="162" width="220" height="54" rx="8" class="pos"/>
-<text x="480" y="185" text-anchor="middle" class="b">Position embedding  wpe</text>
-<text x="480" y="204" text-anchor="middle" class="m">table  T × C  (learned)</text>
-<path d="M230,216 V255 H340" class="a"/>
-<path d="M480,216 V255 H370" class="a"/>
-<text x="372" y="290" text-anchor="start" class="m">x₀ = wte[ids] + wpe[positions]   (B, T, C)</text>
-<rect x="70" y="310" width="660" height="340" rx="12" class="frame"/>
-<text x="90" y="334" text-anchor="start" class="b">Transformer block</text>
-<text x="232" y="334" text-anchor="start" class="s">× n_layer</text>
-<path d="M355,268 V668" class="res"/>
-<circle cx="355" cy="255" r="13" fill="#ffffff" stroke="#52514e" stroke-width="1.5"/>
-<path d="M348,255 H362 M355,248 V262" stroke="#52514e" stroke-width="1.8"/>
-<text x="345" y="362" text-anchor="end" class="s">residual stream</text>
-<circle cx="355" cy="378" r="4" fill="#52514e"/>
-<path d="M355,378 H470" class="a"/>
-<rect x="472" y="363" width="180" height="30" rx="8" class="ln"/>
-<text x="562" y="383" text-anchor="middle">LayerNorm  ln_1</text>
-<path d="M562,393 V411" class="a"/>
-<rect x="452" y="413" width="220" height="54" rx="8" class="att"/>
-<text x="562" y="436" text-anchor="middle" class="b">Multi-head causal</text>
-<text x="562" y="455" text-anchor="middle" class="b">self-attention  (figure 2)</text>
-<path d="M562,467 V492 H370" class="a"/>
-<circle cx="355" cy="492" r="13" fill="#ffffff" stroke="#52514e" stroke-width="1.5"/>
-<path d="M348,492 H362 M355,485 V499" stroke="#52514e" stroke-width="1.8"/>
-<text x="90" y="440" text-anchor="start" class="mb">x = x + attn(ln_1(x))</text>
-<circle cx="355" cy="527" r="4" fill="#52514e"/>
-<path d="M355,527 H470" class="a"/>
-<rect x="472" y="512" width="180" height="30" rx="8" class="ln"/>
-<text x="562" y="532" text-anchor="middle">LayerNorm  ln_2</text>
-<path d="M562,542 V560" class="a"/>
-<rect x="452" y="562" width="220" height="54" rx="8" class="mlp"/>
-<text x="562" y="585" text-anchor="middle" class="b">MLP</text>
-<text x="562" y="604" text-anchor="middle" class="m">C → 4C → GELU → C</text>
-<path d="M562,616 V628 H370" class="a"/>
-<circle cx="355" cy="628" r="13" fill="#ffffff" stroke="#52514e" stroke-width="1.5"/>
-<path d="M348,628 H362 M355,621 V635" stroke="#52514e" stroke-width="1.8"/>
-<text x="90" y="590" text-anchor="start" class="mb">x = x + mlp(ln_2(x))</text>
-<path d="M355,668 V690" class="a"/>
-<rect x="265" y="692" width="180" height="32" rx="8" class="ln"/>
-<text x="355" y="713" text-anchor="middle">LayerNorm  ln_f</text>
-<path d="M355,724 V748" class="a"/>
-<rect x="215" y="750" width="280" height="54" rx="8" class="out"/>
-<text x="355" y="773" text-anchor="middle" class="b">Output head  lm_head</text>
-<text x="355" y="792" text-anchor="middle" class="m">Linear C → V,  weight = wte</text>
-<text x="510" y="775" text-anchor="start" class="s">scores every vocabulary token</text>
-<text x="510" y="791" text-anchor="start" class="s">at every position</text>
-<path d="M355,804 V828" class="a"/>
-<rect x="265" y="830" width="180" height="30" rx="15" class="data"/>
-<text x="355" y="850" text-anchor="middle">logits  (B, T, V)</text>
-<path d="M355,860 V880" class="a"/>
-<text x="355" y="900" text-anchor="middle">softmax → p(next token) at each position  (figure 3)</text>
-<path d="M120,189 H52 V777 H213" class="at"/>
-<text x="40" y="480" text-anchor="middle" class="tie" transform="rotate(-90 40 480)">same V × C matrix used in and out (weight tying)</text>
+<text x="40" y="76" text-anchor="start" class="s">tiny: C = 384, N = 6 blocks    ·    GPT-2 small: C = 768, N = 12 blocks</text>
+<rect x="210" y="98" width="180" height="34" rx="17" class="data"/>
+<text x="300" y="120" text-anchor="middle">token ids  (B, T)</text>
+<path d="M300,132 V158" class="a"/>
+<rect x="180" y="160" width="240" height="54" rx="8" class="emb"/>
+<text x="300" y="183" text-anchor="middle" class="b">Embeddings</text>
+<text x="300" y="202" text-anchor="middle" class="s">token wte[id] + position wpe[t]  (fig. 4)</text>
+<path d="M300,214 V598" class="res"/>
+<text x="290" y="246" text-anchor="end" class="s">residual stream</text>
+<text x="290" y="262" text-anchor="end" class="m">(B, T, C)</text>
+<circle cx="300" cy="290" r="4" fill="#52514e"/>
+<path d="M300,290 H428" class="a"/>
+<rect x="430" y="266" width="180" height="48" rx="8" class="blk"/>
+<text x="520" y="287" text-anchor="middle" class="b">Block 1</text>
+<text x="520" y="304" text-anchor="middle" class="s">attention + MLP  (fig. 2)</text>
+<path d="M520,314 V338 H314" class="a"/>
+<circle cx="300" cy="338" r="13" fill="#ffffff" stroke="#52514e" stroke-width="1.5"/>
+<path d="M293,338 H307 M300,331 V345" stroke="#52514e" stroke-width="1.8"/>
+<text x="278" y="342" text-anchor="end" class="mb">x = x + Δ<tspan baseline-shift="sub" style="font-size:10px">1</tspan>(x)</text>
+<circle cx="300" cy="390" r="4" fill="#52514e"/>
+<path d="M300,390 H428" class="a"/>
+<rect x="430" y="366" width="180" height="48" rx="8" class="blk"/>
+<text x="520" y="387" text-anchor="middle" class="b">Block 2</text>
+<text x="520" y="404" text-anchor="middle" class="s">attention + MLP  (fig. 2)</text>
+<path d="M520,414 V438 H314" class="a"/>
+<circle cx="300" cy="438" r="13" fill="#ffffff" stroke="#52514e" stroke-width="1.5"/>
+<path d="M293,438 H307 M300,431 V445" stroke="#52514e" stroke-width="1.8"/>
+<text x="278" y="442" text-anchor="end" class="mb">x = x + Δ<tspan baseline-shift="sub" style="font-size:10px">2</tspan>(x)</text>
+<circle cx="300" cy="540" r="4" fill="#52514e"/>
+<path d="M300,540 H428" class="a"/>
+<rect x="430" y="516" width="180" height="48" rx="8" class="blk"/>
+<text x="520" y="537" text-anchor="middle" class="b">Block N</text>
+<text x="520" y="554" text-anchor="middle" class="s">attention + MLP  (fig. 2)</text>
+<path d="M520,564 V588 H314" class="a"/>
+<circle cx="300" cy="588" r="13" fill="#ffffff" stroke="#52514e" stroke-width="1.5"/>
+<path d="M293,588 H307 M300,581 V595" stroke="#52514e" stroke-width="1.8"/>
+<text x="278" y="592" text-anchor="end" class="mb">x = x + Δ<tspan baseline-shift="sub" style="font-size:10px">N</tspan>(x)</text>
+<text x="520" y="480" text-anchor="middle" class="b">⋮</text>
+<text x="278" y="484" text-anchor="end" class="b">⋮</text>
+<text x="625" y="536" text-anchor="start" class="s">N = n_layer</text>
+<path d="M300,598 V612" class="a"/>
+<rect x="210" y="614" width="180" height="32" rx="8" class="ln"/>
+<text x="300" y="635" text-anchor="middle">LayerNorm  ln_f</text>
+<path d="M300,646 V670" class="a"/>
+<rect x="170" y="672" width="260" height="54" rx="8" class="out"/>
+<text x="300" y="695" text-anchor="middle" class="b">Output head  lm_head</text>
+<text x="300" y="714" text-anchor="middle" class="s">Linear C → V,  weight = wte  (fig. 4)</text>
+<path d="M300,726 V748" class="a"/>
+<rect x="215" y="750" width="170" height="30" rx="15" class="data"/>
+<text x="300" y="770" text-anchor="middle">logits  (B, T, V)</text>
+<path d="M300,780 V800" class="a"/>
+<text x="300" y="820" text-anchor="middle">softmax → p(next token) at each position</text>
+<path d="M180,187 H60 V699 H168" class="at"/>
+<text x="48" y="443" text-anchor="middle" class="tie" transform="rotate(-90 48 443)">same V × C matrix in and out (weight tying)</text>
+<text x="40" y="856" text-anchor="start" class="s">Each block reads the stream and adds its update Δ back; the stream is never overwritten, so every block</text>
+<text x="40" y="872" text-anchor="start" class="s">(and the output head) sees the embeddings plus the sum of all earlier updates. Figure 2 shows what Δ is.</text>
 </svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="580" viewBox="0 0 780 580" role="img" aria-label="One transformer block">
+<title>One transformer block</title>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #0b0b0b; }
+  .t { font-size: 18px; font-weight: 600; }
+  .b { font-weight: 600; }
+  .s { font-size: 12px; fill: #52514e; }
+  .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #52514e; }
+  .mb { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; fill: #0b0b0b; }
+  .tie { fill: #6250d6; font-size: 12px; }
+  .bg { fill: #ffffff; }
+  .data { fill: #ffffff; stroke: #c3c2b7; stroke-width: 1.5; }
+  .emb { fill: #e8f1fc; stroke: #2a78d6; stroke-width: 1.5; }
+  .pos { fill: #e3f6ef; stroke: #1baf7a; stroke-width: 1.5; }
+  .att { fill: #fdeee6; stroke: #eb6834; stroke-width: 1.5; }
+  .attl { fill: #fff8f4; stroke: #eb6834; stroke-width: 1.5; }
+  .mlp { fill: #fdf3d8; stroke: #eda100; stroke-width: 1.5; }
+  .ln { fill: #f3f2ef; stroke: #898781; stroke-width: 1.5; }
+  .out { fill: #efedfb; stroke: #6250d6; stroke-width: 1.5; }
+  .blk { fill: #f6f5f2; stroke: #52514e; stroke-width: 1.5; }
+  .a { stroke: #52514e; stroke-width: 1.5; fill: none; marker-end: url(#ah); }
+  .at { stroke: #6250d6; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; marker-end: url(#aht); }
+  .res { stroke: #c3c2b7; stroke-width: 6; fill: none; stroke-linecap: round; }
+</style>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#52514e"/></marker>
+  <marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#6250d6"/></marker>
+</defs>
+
+<rect width="780" height="580" rx="12" class="bg"/>
+<text x="40" y="38" text-anchor="start" class="t">One transformer block (Block in gpt/model/gpt.py)</text>
+<text x="40" y="60" text-anchor="start" class="s">Pre-LayerNorm: each sublayer normalizes its input, and its output is added to the residual stream.</text>
+<rect x="130" y="82" width="340" height="34" rx="17" class="data"/>
+<text x="300" y="104" text-anchor="middle">x  from the previous block (or the embeddings)</text>
+<path d="M300,116 V478" class="res"/>
+<text x="290" y="140" text-anchor="end" class="s">residual stream  (B, T, C)</text>
+<circle cx="300" cy="160" r="4" fill="#52514e"/>
+<path d="M300,160 H418" class="a"/>
+<rect x="420" y="145" width="160" height="30" rx="8" class="ln"/>
+<text x="500" y="165" text-anchor="middle">LayerNorm  ln_1</text>
+<path d="M500,175 V193" class="a"/>
+<rect x="390" y="195" width="220" height="54" rx="8" class="att"/>
+<text x="500" y="218" text-anchor="middle" class="b">Multi-head causal</text>
+<text x="500" y="237" text-anchor="middle" class="b">self-attention  (fig. 3)</text>
+<text x="622" y="218" text-anchor="start" class="s">tokens exchange</text>
+<text x="622" y="234" text-anchor="start" class="s">information</text>
+<path d="M500,249 V276 H314" class="a"/>
+<circle cx="300" cy="276" r="13" fill="#ffffff" stroke="#52514e" stroke-width="1.5"/>
+<path d="M293,276 H307 M300,269 V283" stroke="#52514e" stroke-width="1.8"/>
+<text x="278" y="280" text-anchor="end" class="mb">x = x + attn(ln_1(x))</text>
+<circle cx="300" cy="312" r="4" fill="#52514e"/>
+<path d="M300,312 H418" class="a"/>
+<rect x="420" y="297" width="160" height="30" rx="8" class="ln"/>
+<text x="500" y="317" text-anchor="middle">LayerNorm  ln_2</text>
+<path d="M500,327 V345" class="a"/>
+<rect x="390" y="347" width="220" height="54" rx="8" class="mlp"/>
+<text x="500" y="370" text-anchor="middle" class="b">MLP</text>
+<text x="500" y="389" text-anchor="middle" class="m">C → 4C → GELU → C</text>
+<text x="622" y="370" text-anchor="start" class="s">each token is</text>
+<text x="622" y="386" text-anchor="start" class="s">processed on its own</text>
+<path d="M500,401 V428 H314" class="a"/>
+<circle cx="300" cy="428" r="13" fill="#ffffff" stroke="#52514e" stroke-width="1.5"/>
+<path d="M293,428 H307 M300,421 V435" stroke="#52514e" stroke-width="1.8"/>
+<text x="278" y="432" text-anchor="end" class="mb">x = x + mlp(ln_2(x))</text>
+<path d="M300,478 V490" class="a"/>
+<rect x="130" y="492" width="340" height="34" rx="17" class="data"/>
+<text x="300" y="514" text-anchor="middle">x  to the next block (or ln_f)</text>
+<text x="40" y="556" text-anchor="start" class="s">Together the two additions are this block&#x27;s update in figure 1:  Δ(x) = attn(…) + mlp(…), and the block outputs x + Δ(x).</text>
+</svg>
