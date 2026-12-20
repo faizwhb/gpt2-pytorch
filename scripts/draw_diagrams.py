@@ -524,10 +524,7 @@ def word_importance_figure(ckpt_path: Path):
     CW, LX, X0, BX, BW = 7.2, 130, 144, 644, 150  # char width at 12px, label column end, sentence x, bar x and width
     ORANGE, BLUE = "#eb6834", "#2a78d6"
     n_rows = sum(1 + len(r[2]) for r in IMPORTANCE_EXAMPLES)
-    d = SVG(980, 150 + n_rows * 30 + len(IMPORTANCE_EXAMPLES) * 34 + 40, "What happens when one word is replaced")
-    d.text(40, 38, "What happens to the prediction when one earlier word is replaced?", "t", "start")
-    d.text(40, 60, "p(correct word) is the model's probability for the correct next word (logits + softmax, figure 6).", "s", "start")
-    d.text(40, 76, f"Each perturbed input replaces one earlier word with “{FILLER.strip()}” (orange); the model is then run again.", "s", "start")
+    d = SVG(980, 30 + n_rows * 30 + len(IMPORTANCE_EXAMPLES) * 34, "What happens when one word is replaced", top=80)
 
     y = 112
     for text, target, replace in IMPORTANCE_EXAMPLES:
@@ -562,8 +559,6 @@ def word_importance_figure(ckpt_path: Path):
             d.text(BX + BW + 64, y + 16, guess, "m", "start")
             y += 30
         y += 34
-    d.text(40, y - 18, "Perturbing the verb or the noun breaks the prediction: without “pet” the model no longer expects an animal, and without “dog”", "s", "start")
-    d.text(40, y - 2, "it still expects one but is unsure which (28%). Perturbing words like “park”, “big”, “garden” or “shiny” changes almost nothing.", "s", "start")
     d.save("word_importance.svg")
 
 

@@ -164,11 +164,12 @@ To predict the next word, the last token looks back at earlier tokens through at
 - **Layers 3 and 4:** a wider window of a few dozen tokens.
 - **Layers 5 and 6:** the widest spread; they reach as far back as the text needs.
 
-### Figure 9: which words matter for the next word
+### Original vs Perturbed Inputs
+
+To predict the next word, the model reads every earlier word, but not every word matters equally. An interesting question to ask is which words the prediction depends on. To find out, we replace one earlier word with "it" (orange), run the model again, and compare its probability for the correct next word with the original sentence.
 
 ![Two sentences, each run as the original and as perturbed copies with one earlier word replaced by "it": replacing the verb or the noun collapses the probability of the correct next word, while replacing other words leaves it unchanged](artifacts/word_importance.svg)
 
-- **The experiment:** for each sentence, make perturbed copies that each replace one earlier word with "it", run the model on each, and compare p(correct word) with the original. Here p comes from the logits + softmax at the output (figure 6).
 - **The verb and the noun carry the prediction:**
   - Replacing "pet" drops p(dog) from 99% to 0.4%, and the model guesses "next" instead.
   - Replacing "dog" drops it to 28%: the model still expects an animal but isn't sure which.

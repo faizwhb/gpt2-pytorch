@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="980" height="558" viewBox="0 0 980 558" role="img" aria-label="What happens when one word is replaced">
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="398" viewBox="0 80 980 398" role="img" aria-label="What happens when one word is replaced">
 <title>What happens when one word is replaced</title>
 <style>
   text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #0b0b0b; }
@@ -31,10 +31,7 @@
     <path d="M0,0 L10,5 L0,10 z" fill="#eb6834"/></marker>
 </defs>
 
-<rect width="980" height="558" rx="12" class="bg"/>
-<text x="40" y="38" text-anchor="start" class="t">What happens to the prediction when one earlier word is replaced?</text>
-<text x="40" y="60" text-anchor="start" class="s">p(correct word) is the model&#x27;s probability for the correct next word (logits + softmax, figure 6).</text>
-<text x="40" y="76" text-anchor="start" class="s">Each perturbed input replaces one earlier word with “it” (orange); the model is then run again.</text>
+<rect y="80" width="980" height="398" rx="12" class="bg"/>
 <text x="130" y="112" text-anchor="end" class="s b">changed</text>
 <text x="144" y="112" text-anchor="start" class="s b">sentence given to the model</text>
 <text x="644" y="112" text-anchor="start" class="s b">p(dog)</text>
@@ -261,6 +258,4 @@
 <rect x="644" y="449" width="147.7" height="13" rx="2" fill="#2a78d6"/>
 <text x="800" y="460" text-anchor="start" class="mb">98%</text>
 <text x="858" y="460" text-anchor="start" class="m">key</text>
-<text x="40" y="490" text-anchor="start" class="s">Perturbing the verb or the noun breaks the prediction: without “pet” the model no longer expects an animal, and without “dog”</text>
-<text x="40" y="506" text-anchor="start" class="s">it still expects one but is unsure which (28%). Perturbing words like “park”, “big”, “garden” or “shiny” changes almost nothing.</text>
 </svg>
