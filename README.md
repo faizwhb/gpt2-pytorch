@@ -37,7 +37,10 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 
 ![GPT-2 architecture overview: the embeddings start the residual stream; N transformer blocks each read the stream and add their update back to it; then a final LayerNorm and the output head, which shares its weights with the token embedding, produce logits](artifacts/architecture_overview.svg)
 
-Token IDs are turned into embeddings and pass through N transformer blocks, each with a residual connection. A final LayerNorm and the output head give logits over the vocabulary. The input embedding and the output head share the same embedding matrix.
+- Token IDs → embeddings
+- N transformer blocks, each with a residual connection
+- LayerNorm → output head → logits
+- The input and output share one embedding matrix
 
 ### Figure 2: single block of a transformer
 
