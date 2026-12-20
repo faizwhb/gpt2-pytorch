@@ -63,18 +63,24 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 
 ![The causal mask on one real attention head: the raw scores for every pair of words, then the scores for future words set to minus infinity, then the softmax, which turns those into zeros and leaves a lower-triangular matrix whose rows sum to 1](artifacts/causal_mask.svg)
 
+- **Why it's needed:** the raw scores (1) include every pair of words, future ones too. Here "saw" gives its highest score to "dog", which comes after it.
+- **What it does:** the mask sets every future score to −∞ (2), so after the softmax its weight is 0 (3). Each row then attends only to the current and earlier words, giving a lower-triangular matrix.
 - **In code:** a single `masked_fill` before the softmax in [gpt/model/attention.py](gpt/model/attention.py), applied in every head of every layer.
 
 ### Figure 5: from token IDs to embeddings
 
 ![Input: a token id as a one-hot vector times the V × C embedding matrix gives the token embedding; in the example, "Once upon a time" becomes four token ids, and each token embedding plus its position embedding is the input to the first block](artifacts/embed_input.svg)
 
+- **The idea:** a token ID is a one-hot vector of length V. Multiplied by the V × C embedding matrix, it gives that token's embedding.
+- **Example:** "Once upon a time" becomes four token IDs. Each token embedding plus the position embedding for its position is the input to block 1.
 - **In code:** `GPT.forward` in [gpt/model/gpt.py](gpt/model/gpt.py), `PositionalEmbedding` in [gpt/model/embeddings.py](gpt/model/embeddings.py).
 
 ### Figure 6: from embeddings to token IDs
 
 ![Output: the token embedding times the transposed embedding matrix gives logits over the vocabulary; in the example, logits and softmax give the probabilities of the next token](artifacts/embed_output.svg)
 
+- **The idea:** the token embedding (1 × C) times the transposed embedding matrix (C × V) gives V logits, one per token in the vocabulary. It's the same matrix as at the input.
+- **Example:** logits + softmax give the probability of each possible next token, here after "Once upon a time".
 - **In code:** `GPT.forward` and `GPT.generate` in [gpt/model/gpt.py](gpt/model/gpt.py).
 
 ---
