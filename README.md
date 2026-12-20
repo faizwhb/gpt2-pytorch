@@ -107,11 +107,15 @@ Attention weighs tokens by how well their content matches; it has no notion of o
 
 ### Figure 8: which words matter for the next word
 
-![Two sentences with each word shaded by how much the prediction of the next word drops when that word is replaced: in each, only the verb and the earlier noun matter](artifacts/word_importance.svg)
+![Two sentences, each run as the original and as perturbed copies with one earlier word replaced by "it": replacing the verb or the noun collapses the probability of the correct next word, while replacing other words leaves it unchanged](artifacts/word_importance.svg)
 
-- **Method (occlusion):** replace one earlier word at a time with "it" and measure how much the probability of the correct next word drops. Replacing rather than deleting keeps every other word at its position.
-- **Two words carry the prediction:** the verb ("pet", "picked") says what kind of word comes next, and the earlier noun ("dog", "key") says which one. Words like "big", "park" or "garden" barely matter.
-- **Attention is not importance:** figure 7 shows how far layers look; this shows what the prediction actually depends on.
+- **The experiment:** for each sentence, make perturbed copies that each replace one earlier word with "it", run the model on each, and compare p(correct word) with the original. Here p is the softmax over the scores `h · wte[v]` of all V tokens (figure 4), and `h` is the model's final vector at the last word.
+- **The verb and the noun carry the prediction:**
+  - Replacing "pet" drops p(dog) from 99% to 0.4%, and the model guesses "next" instead.
+  - Replacing "dog" drops it to 28%: the model still expects an animal but isn't sure which.
+  - "picked" (→ <0.1%) and "key" (→ 4%) behave the same way.
+- **Other words don't matter:** perturbing "park", "big", "garden" or "shiny" leaves the prediction at 98–100%.
+- **Inside the model:** the last layer's contribution to the correct word's score comes almost entirely from the noun, while the verb's influence arrives through the local layers 2 and 3, where the predicting word gives it 24–36% of its attention.
 
 ---
 

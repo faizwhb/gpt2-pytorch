@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="780" height="310" viewBox="0 0 780 310" role="img" aria-label="Which words matter for the next word">
-<title>Which words matter for the next word</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="558" viewBox="0 0 980 558" role="img" aria-label="What happens when one word is replaced">
+<title>What happens when one word is replaced</title>
 <style>
   text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #0b0b0b; }
   .t { font-size: 18px; font-weight: 600; }
@@ -29,84 +29,236 @@
     <path d="M0,0 L10,5 L0,10 z" fill="#6250d6"/></marker>
 </defs>
 
-<rect width="780" height="310" rx="12" class="bg"/>
-<text x="40" y="38" text-anchor="start" class="t">Which words matter for predicting the next word?</text>
-<text x="40" y="60" text-anchor="start" class="s">Each earlier word is replaced by “it” in turn, and we measure how much the probability of the correct</text>
-<text x="40" y="76" text-anchor="start" class="s">next word drops. Darker = the prediction depends more on that word. The outlined word is the one predicting.</text>
-<rect x="38.0" y="120" width="27.4" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
-<text x="40.0" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">Tom</text>
-<rect x="69.2" y="120" width="27.4" height="22" rx="3" fill="#eb6834" fill-opacity="0.06"/>
-<text x="71.2" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">saw</text>
-<rect x="100.4" y="120" width="11.8" height="22" rx="3" fill="#eb6834" fill-opacity="0.06"/>
-<text x="102.4" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">a</text>
-<rect x="116.0" y="120" width="27.4" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
-<text x="118.0" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">big</text>
-<rect x="147.2" y="120" width="27.4" height="22" rx="3" fill="#eb6834" fill-opacity="0.72"/>
-<text x="160.89999999999998" y="158" text-anchor="middle" class="m">−0.71</text>
-<text x="149.2" y="136" text-anchor="start" class="mb" style="fill:#ffffff">dog</text>
-<rect x="178.4" y="120" width="19.6" height="22" rx="3" fill="#eb6834" fill-opacity="0.06"/>
-<text x="180.4" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">in</text>
-<rect x="201.8" y="120" width="27.4" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
-<text x="203.8" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">the</text>
-<rect x="233.0" y="120" width="35.2" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
-<text x="235.0" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">park</text>
-<rect x="264.2" y="120" width="11.8" height="22" rx="3" fill="#eb6834" fill-opacity="0.06"/>
-<text x="266.2" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">.</text>
-<rect x="279.8" y="120" width="19.6" height="22" rx="3" fill="#eb6834" fill-opacity="0.06"/>
-<text x="281.8" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">He</text>
-<rect x="303.2" y="120" width="50.8" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
-<text x="305.2" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">smiled</text>
-<rect x="357.8" y="120" width="27.4" height="22" rx="3" fill="#eb6834" fill-opacity="0.06"/>
-<text x="359.8" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">and</text>
-<rect x="389.0" y="120" width="50.8" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
-<text x="391.0" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">wanted</text>
-<rect x="443.6" y="120" width="19.6" height="22" rx="3" fill="#eb6834" fill-opacity="0.07"/>
-<text x="445.6" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">to</text>
-<rect x="467.0" y="120" width="27.4" height="22" rx="3" fill="#eb6834" fill-opacity="0.99"/>
-<text x="480.69999999999993" y="158" text-anchor="middle" class="m">−0.99</text>
-<text x="469.0" y="136" text-anchor="start" class="mb" style="fill:#ffffff">pet</text>
-<rect x="498.2" y="120" width="27.4" height="22" rx="3" fill="#ffffff" stroke="#0b0b0b" stroke-width="1.5"/>
-<text x="500.2" y="136" text-anchor="start" class="mb" style="fill:#0b0b0b">the</text>
-<path d="M533.6,131 H557.6" class="a"/>
-<rect x="559.5999999999999" y="118" width="104" height="26" rx="13" class="data"/>
-<text x="611.5999999999999" y="136" text-anchor="middle" class="b">dog  99%</text>
-<rect x="38.0" y="200" width="27.4" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
-<text x="40.0" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">Sam</text>
-<rect x="69.2" y="200" width="43.0" height="22" rx="3" fill="#eb6834" fill-opacity="0.07"/>
-<text x="71.2" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">found</text>
-<rect x="116.0" y="200" width="11.8" height="22" rx="3" fill="#eb6834" fill-opacity="0.06"/>
-<text x="118.0" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">a</text>
-<rect x="131.6" y="200" width="43.0" height="22" rx="3" fill="#eb6834" fill-opacity="0.06"/>
-<text x="133.6" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">shiny</text>
-<rect x="178.4" y="200" width="27.4" height="22" rx="3" fill="#eb6834" fill-opacity="0.95"/>
-<text x="192.09999999999997" y="238" text-anchor="middle" class="m">−0.95</text>
-<text x="180.4" y="216" text-anchor="start" class="mb" style="fill:#ffffff">key</text>
-<rect x="209.6" y="200" width="43.0" height="22" rx="3" fill="#eb6834" fill-opacity="0.06"/>
-<text x="211.6" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">under</text>
-<rect x="256.4" y="200" width="11.8" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
-<text x="258.4" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">a</text>
-<rect x="272.0" y="200" width="35.2" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
-<text x="274.0" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">tree</text>
-<rect x="311.0" y="200" width="19.6" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
-<text x="313.0" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">in</text>
-<rect x="334.4" y="200" width="27.4" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
-<text x="336.4" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">the</text>
-<rect x="365.6" y="200" width="50.8" height="22" rx="3" fill="#eb6834" fill-opacity="0.05"/>
-<text x="367.6" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">garden</text>
-<rect x="412.4" y="200" width="11.8" height="22" rx="3" fill="#eb6834" fill-opacity="0.19"/>
-<text x="414.4" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">.</text>
-<rect x="428.0" y="200" width="19.6" height="22" rx="3" fill="#eb6834" fill-opacity="0.11"/>
-<text x="430.0" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">He</text>
-<rect x="451.4" y="200" width="50.8" height="22" rx="3" fill="#eb6834" fill-opacity="0.99"/>
-<text x="476.79999999999995" y="238" text-anchor="middle" class="m">−0.99</text>
-<text x="453.4" y="216" text-anchor="start" class="mb" style="fill:#ffffff">picked</text>
-<rect x="506.0" y="200" width="19.6" height="22" rx="3" fill="#eb6834" fill-opacity="0.41"/>
-<text x="508.0" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">up</text>
-<rect x="529.4" y="200" width="27.4" height="22" rx="3" fill="#ffffff" stroke="#0b0b0b" stroke-width="1.5"/>
-<text x="531.4" y="216" text-anchor="start" class="mb" style="fill:#0b0b0b">the</text>
-<path d="M564.8,211 H588.8" class="a"/>
-<rect x="590.8000000000001" y="198" width="104" height="26" rx="13" class="data"/>
-<text x="642.8000000000001" y="216" text-anchor="middle" class="b">key  99%</text>
-<text x="40" y="274" text-anchor="start" class="s">Two words carry each prediction: the verb says what kind of word comes next (something you can pet, or pick up),</text>
-<text x="40" y="290" text-anchor="start" class="s">and the earlier noun says which one. Words like “big”, “park” or “garden” barely matter.</text>
+<rect width="980" height="558" rx="12" class="bg"/>
+<text x="40" y="38" text-anchor="start" class="t">What happens to the prediction when one earlier word is replaced?</text>
+<text x="40" y="60" text-anchor="start" class="s">p(correct word) is the model&#x27;s probability for the correct next word: the softmax over the scores h · wte[v] of all V tokens,</text>
+<text x="40" y="76" text-anchor="start" class="s">where h is the model&#x27;s final vector at the last word. Each perturbed input replaces one earlier word with “it” (orange); the model is then run again.</text>
+<text x="130" y="112" text-anchor="end" class="s b">changed</text>
+<text x="144" y="112" text-anchor="start" class="s b">sentence given to the model</text>
+<text x="644" y="112" text-anchor="start" class="s b">p(dog)</text>
+<text x="858" y="112" text-anchor="start" class="s b">top guess</text>
+<text x="144.0" y="142" class="m" style="fill:#0b0b0b;font-size:12px">Tom</text>
+<text x="172.8" y="142" class="m" style="fill:#0b0b0b;font-size:12px">saw</text>
+<text x="201.6" y="142" class="m" style="fill:#0b0b0b;font-size:12px">a</text>
+<text x="216.0" y="142" class="m" style="fill:#0b0b0b;font-size:12px">big</text>
+<text x="244.8" y="142" class="m" style="fill:#0b0b0b;font-size:12px">dog</text>
+<text x="273.6" y="142" class="m" style="fill:#0b0b0b;font-size:12px">in</text>
+<text x="295.2" y="142" class="m" style="fill:#0b0b0b;font-size:12px">the</text>
+<text x="324.0" y="142" class="m" style="fill:#0b0b0b;font-size:12px">park</text>
+<text x="352.8" y="142" class="m" style="fill:#0b0b0b;font-size:12px">.</text>
+<text x="367.2" y="142" class="m" style="fill:#0b0b0b;font-size:12px">He</text>
+<text x="388.8" y="142" class="m" style="fill:#0b0b0b;font-size:12px">smiled</text>
+<text x="439.2" y="142" class="m" style="fill:#0b0b0b;font-size:12px">and</text>
+<text x="468.0" y="142" class="m" style="fill:#0b0b0b;font-size:12px">wanted</text>
+<text x="518.4" y="142" class="m" style="fill:#0b0b0b;font-size:12px">to</text>
+<text x="540.0" y="142" class="m" style="fill:#0b0b0b;font-size:12px">pet</text>
+<text x="568.8" y="142" class="m" style="fill:#0b0b0b;font-size:12px">the</text>
+<text x="130" y="142" text-anchor="end" class="s">none</text>
+<rect x="644" y="131" width="150" height="13" rx="2" fill="#f3f2ef"/>
+<rect x="644" y="131" width="148.9" height="13" rx="2" fill="#2a78d6"/>
+<text x="800" y="142" text-anchor="start" class="mb">99%</text>
+<text x="858" y="142" text-anchor="start" class="m">dog</text>
+<text x="144.0" y="172" class="m" style="fill:#0b0b0b;font-size:12px">Tom</text>
+<text x="172.8" y="172" class="m" style="fill:#0b0b0b;font-size:12px">saw</text>
+<text x="201.6" y="172" class="m" style="fill:#0b0b0b;font-size:12px">a</text>
+<text x="216.0" y="172" class="m" style="fill:#0b0b0b;font-size:12px">big</text>
+<text x="244.8" y="172" class="m" style="fill:#0b0b0b;font-size:12px">dog</text>
+<text x="273.6" y="172" class="m" style="fill:#0b0b0b;font-size:12px">in</text>
+<text x="295.2" y="172" class="m" style="fill:#0b0b0b;font-size:12px">the</text>
+<text x="324.0" y="172" class="m" style="fill:#0b0b0b;font-size:12px">park</text>
+<text x="352.8" y="172" class="m" style="fill:#0b0b0b;font-size:12px">.</text>
+<text x="367.2" y="172" class="m" style="fill:#0b0b0b;font-size:12px">He</text>
+<text x="388.8" y="172" class="m" style="fill:#0b0b0b;font-size:12px">smiled</text>
+<text x="439.2" y="172" class="m" style="fill:#0b0b0b;font-size:12px">and</text>
+<text x="468.0" y="172" class="m" style="fill:#0b0b0b;font-size:12px">wanted</text>
+<text x="518.4" y="172" class="m" style="fill:#0b0b0b;font-size:12px">to</text>
+<rect x="538.0" y="158" width="18.4" height="19" rx="3" fill="#eb6834"/>
+<text x="540.0" y="172" class="m" style="fill:#ffffff;font-size:12px">it</text>
+<text x="561.6" y="172" class="m" style="fill:#0b0b0b;font-size:12px">the</text>
+<text x="130" y="172" text-anchor="end" class="s">pet → it</text>
+<rect x="644" y="161" width="150" height="13" rx="2" fill="#f3f2ef"/>
+<rect x="644" y="161" width="1.5" height="13" rx="2" fill="#2a78d6"/>
+<text x="800" y="172" text-anchor="start" class="mb">0.4%</text>
+<text x="858" y="172" text-anchor="start" class="m">next</text>
+<text x="144.0" y="202" class="m" style="fill:#0b0b0b;font-size:12px">Tom</text>
+<text x="172.8" y="202" class="m" style="fill:#0b0b0b;font-size:12px">saw</text>
+<text x="201.6" y="202" class="m" style="fill:#0b0b0b;font-size:12px">a</text>
+<text x="216.0" y="202" class="m" style="fill:#0b0b0b;font-size:12px">big</text>
+<rect x="242.8" y="188" width="18.4" height="19" rx="3" fill="#eb6834"/>
+<text x="244.8" y="202" class="m" style="fill:#ffffff;font-size:12px">it</text>
+<text x="266.4" y="202" class="m" style="fill:#0b0b0b;font-size:12px">in</text>
+<text x="288.0" y="202" class="m" style="fill:#0b0b0b;font-size:12px">the</text>
+<text x="316.8" y="202" class="m" style="fill:#0b0b0b;font-size:12px">park</text>
+<text x="345.6" y="202" class="m" style="fill:#0b0b0b;font-size:12px">.</text>
+<text x="360.0" y="202" class="m" style="fill:#0b0b0b;font-size:12px">He</text>
+<text x="381.6" y="202" class="m" style="fill:#0b0b0b;font-size:12px">smiled</text>
+<text x="432.0" y="202" class="m" style="fill:#0b0b0b;font-size:12px">and</text>
+<text x="460.8" y="202" class="m" style="fill:#0b0b0b;font-size:12px">wanted</text>
+<text x="511.2" y="202" class="m" style="fill:#0b0b0b;font-size:12px">to</text>
+<text x="532.8" y="202" class="m" style="fill:#0b0b0b;font-size:12px">pet</text>
+<text x="561.6" y="202" class="m" style="fill:#0b0b0b;font-size:12px">the</text>
+<text x="130" y="202" text-anchor="end" class="s">dog → it</text>
+<rect x="644" y="191" width="150" height="13" rx="2" fill="#f3f2ef"/>
+<rect x="644" y="191" width="42.4" height="13" rx="2" fill="#2a78d6"/>
+<text x="800" y="202" text-anchor="start" class="mb">28%</text>
+<text x="858" y="202" text-anchor="start" class="m">dog</text>
+<text x="144.0" y="232" class="m" style="fill:#0b0b0b;font-size:12px">Tom</text>
+<text x="172.8" y="232" class="m" style="fill:#0b0b0b;font-size:12px">saw</text>
+<text x="201.6" y="232" class="m" style="fill:#0b0b0b;font-size:12px">a</text>
+<text x="216.0" y="232" class="m" style="fill:#0b0b0b;font-size:12px">big</text>
+<text x="244.8" y="232" class="m" style="fill:#0b0b0b;font-size:12px">dog</text>
+<text x="273.6" y="232" class="m" style="fill:#0b0b0b;font-size:12px">in</text>
+<text x="295.2" y="232" class="m" style="fill:#0b0b0b;font-size:12px">the</text>
+<rect x="322.0" y="218" width="18.4" height="19" rx="3" fill="#eb6834"/>
+<text x="324.0" y="232" class="m" style="fill:#ffffff;font-size:12px">it</text>
+<text x="338.4" y="232" class="m" style="fill:#0b0b0b;font-size:12px">.</text>
+<text x="352.8" y="232" class="m" style="fill:#0b0b0b;font-size:12px">He</text>
+<text x="374.4" y="232" class="m" style="fill:#0b0b0b;font-size:12px">smiled</text>
+<text x="424.8" y="232" class="m" style="fill:#0b0b0b;font-size:12px">and</text>
+<text x="453.6" y="232" class="m" style="fill:#0b0b0b;font-size:12px">wanted</text>
+<text x="504.0" y="232" class="m" style="fill:#0b0b0b;font-size:12px">to</text>
+<text x="525.6" y="232" class="m" style="fill:#0b0b0b;font-size:12px">pet</text>
+<text x="554.4" y="232" class="m" style="fill:#0b0b0b;font-size:12px">the</text>
+<text x="130" y="232" text-anchor="end" class="s">park → it</text>
+<rect x="644" y="221" width="150" height="13" rx="2" fill="#f3f2ef"/>
+<rect x="644" y="221" width="149.2" height="13" rx="2" fill="#2a78d6"/>
+<text x="800" y="232" text-anchor="start" class="mb">99%</text>
+<text x="858" y="232" text-anchor="start" class="m">dog</text>
+<text x="144.0" y="262" class="m" style="fill:#0b0b0b;font-size:12px">Tom</text>
+<text x="172.8" y="262" class="m" style="fill:#0b0b0b;font-size:12px">saw</text>
+<text x="201.6" y="262" class="m" style="fill:#0b0b0b;font-size:12px">a</text>
+<rect x="214.0" y="248" width="18.4" height="19" rx="3" fill="#eb6834"/>
+<text x="216.0" y="262" class="m" style="fill:#ffffff;font-size:12px">it</text>
+<text x="237.6" y="262" class="m" style="fill:#0b0b0b;font-size:12px">dog</text>
+<text x="266.4" y="262" class="m" style="fill:#0b0b0b;font-size:12px">in</text>
+<text x="288.0" y="262" class="m" style="fill:#0b0b0b;font-size:12px">the</text>
+<text x="316.8" y="262" class="m" style="fill:#0b0b0b;font-size:12px">park</text>
+<text x="345.6" y="262" class="m" style="fill:#0b0b0b;font-size:12px">.</text>
+<text x="360.0" y="262" class="m" style="fill:#0b0b0b;font-size:12px">He</text>
+<text x="381.6" y="262" class="m" style="fill:#0b0b0b;font-size:12px">smiled</text>
+<text x="432.0" y="262" class="m" style="fill:#0b0b0b;font-size:12px">and</text>
+<text x="460.8" y="262" class="m" style="fill:#0b0b0b;font-size:12px">wanted</text>
+<text x="511.2" y="262" class="m" style="fill:#0b0b0b;font-size:12px">to</text>
+<text x="532.8" y="262" class="m" style="fill:#0b0b0b;font-size:12px">pet</text>
+<text x="561.6" y="262" class="m" style="fill:#0b0b0b;font-size:12px">the</text>
+<text x="130" y="262" text-anchor="end" class="s">big → it</text>
+<rect x="644" y="251" width="150" height="13" rx="2" fill="#f3f2ef"/>
+<rect x="644" y="251" width="149.4" height="13" rx="2" fill="#2a78d6"/>
+<text x="800" y="262" text-anchor="start" class="mb">100%</text>
+<text x="858" y="262" text-anchor="start" class="m">dog</text>
+<text x="130" y="310" text-anchor="end" class="s b">changed</text>
+<text x="144" y="310" text-anchor="start" class="s b">sentence given to the model</text>
+<text x="644" y="310" text-anchor="start" class="s b">p(key)</text>
+<text x="858" y="310" text-anchor="start" class="s b">top guess</text>
+<text x="144.0" y="340" class="m" style="fill:#0b0b0b;font-size:12px">Sam</text>
+<text x="172.8" y="340" class="m" style="fill:#0b0b0b;font-size:12px">found</text>
+<text x="216.0" y="340" class="m" style="fill:#0b0b0b;font-size:12px">a</text>
+<text x="230.4" y="340" class="m" style="fill:#0b0b0b;font-size:12px">shiny</text>
+<text x="273.6" y="340" class="m" style="fill:#0b0b0b;font-size:12px">key</text>
+<text x="302.4" y="340" class="m" style="fill:#0b0b0b;font-size:12px">under</text>
+<text x="345.6" y="340" class="m" style="fill:#0b0b0b;font-size:12px">a</text>
+<text x="360.0" y="340" class="m" style="fill:#0b0b0b;font-size:12px">tree</text>
+<text x="396.0" y="340" class="m" style="fill:#0b0b0b;font-size:12px">in</text>
+<text x="417.6" y="340" class="m" style="fill:#0b0b0b;font-size:12px">the</text>
+<text x="446.4" y="340" class="m" style="fill:#0b0b0b;font-size:12px">garden</text>
+<text x="489.6" y="340" class="m" style="fill:#0b0b0b;font-size:12px">.</text>
+<text x="504.0" y="340" class="m" style="fill:#0b0b0b;font-size:12px">He</text>
+<text x="525.6" y="340" class="m" style="fill:#0b0b0b;font-size:12px">picked</text>
+<text x="576.0" y="340" class="m" style="fill:#0b0b0b;font-size:12px">up</text>
+<text x="597.6" y="340" class="m" style="fill:#0b0b0b;font-size:12px">the</text>
+<text x="130" y="340" text-anchor="end" class="s">none</text>
+<rect x="644" y="329" width="150" height="13" rx="2" fill="#f3f2ef"/>
+<rect x="644" y="329" width="148.9" height="13" rx="2" fill="#2a78d6"/>
+<text x="800" y="340" text-anchor="start" class="mb">99%</text>
+<text x="858" y="340" text-anchor="start" class="m">key</text>
+<text x="144.0" y="370" class="m" style="fill:#0b0b0b;font-size:12px">Sam</text>
+<text x="172.8" y="370" class="m" style="fill:#0b0b0b;font-size:12px">found</text>
+<text x="216.0" y="370" class="m" style="fill:#0b0b0b;font-size:12px">a</text>
+<text x="230.4" y="370" class="m" style="fill:#0b0b0b;font-size:12px">shiny</text>
+<text x="273.6" y="370" class="m" style="fill:#0b0b0b;font-size:12px">key</text>
+<text x="302.4" y="370" class="m" style="fill:#0b0b0b;font-size:12px">under</text>
+<text x="345.6" y="370" class="m" style="fill:#0b0b0b;font-size:12px">a</text>
+<text x="360.0" y="370" class="m" style="fill:#0b0b0b;font-size:12px">tree</text>
+<text x="396.0" y="370" class="m" style="fill:#0b0b0b;font-size:12px">in</text>
+<text x="417.6" y="370" class="m" style="fill:#0b0b0b;font-size:12px">the</text>
+<text x="446.4" y="370" class="m" style="fill:#0b0b0b;font-size:12px">garden</text>
+<text x="489.6" y="370" class="m" style="fill:#0b0b0b;font-size:12px">.</text>
+<text x="504.0" y="370" class="m" style="fill:#0b0b0b;font-size:12px">He</text>
+<rect x="523.6" y="356" width="18.4" height="19" rx="3" fill="#eb6834"/>
+<text x="525.6" y="370" class="m" style="fill:#ffffff;font-size:12px">it</text>
+<text x="547.2" y="370" class="m" style="fill:#0b0b0b;font-size:12px">up</text>
+<text x="568.8" y="370" class="m" style="fill:#0b0b0b;font-size:12px">the</text>
+<text x="130" y="370" text-anchor="end" class="s">picked → it</text>
+<rect x="644" y="359" width="150" height="13" rx="2" fill="#f3f2ef"/>
+<rect x="644" y="359" width="1.5" height="13" rx="2" fill="#2a78d6"/>
+<text x="800" y="370" text-anchor="start" class="mb">&lt;0.1%</text>
+<text x="858" y="370" text-anchor="start" class="m">tree</text>
+<text x="144.0" y="400" class="m" style="fill:#0b0b0b;font-size:12px">Sam</text>
+<text x="172.8" y="400" class="m" style="fill:#0b0b0b;font-size:12px">found</text>
+<text x="216.0" y="400" class="m" style="fill:#0b0b0b;font-size:12px">a</text>
+<text x="230.4" y="400" class="m" style="fill:#0b0b0b;font-size:12px">shiny</text>
+<rect x="271.6" y="386" width="18.4" height="19" rx="3" fill="#eb6834"/>
+<text x="273.6" y="400" class="m" style="fill:#ffffff;font-size:12px">it</text>
+<text x="295.2" y="400" class="m" style="fill:#0b0b0b;font-size:12px">under</text>
+<text x="338.4" y="400" class="m" style="fill:#0b0b0b;font-size:12px">a</text>
+<text x="352.8" y="400" class="m" style="fill:#0b0b0b;font-size:12px">tree</text>
+<text x="388.8" y="400" class="m" style="fill:#0b0b0b;font-size:12px">in</text>
+<text x="410.4" y="400" class="m" style="fill:#0b0b0b;font-size:12px">the</text>
+<text x="439.2" y="400" class="m" style="fill:#0b0b0b;font-size:12px">garden</text>
+<text x="482.4" y="400" class="m" style="fill:#0b0b0b;font-size:12px">.</text>
+<text x="496.8" y="400" class="m" style="fill:#0b0b0b;font-size:12px">He</text>
+<text x="518.4" y="400" class="m" style="fill:#0b0b0b;font-size:12px">picked</text>
+<text x="568.8" y="400" class="m" style="fill:#0b0b0b;font-size:12px">up</text>
+<text x="590.4" y="400" class="m" style="fill:#0b0b0b;font-size:12px">the</text>
+<text x="130" y="400" text-anchor="end" class="s">key → it</text>
+<rect x="644" y="389" width="150" height="13" rx="2" fill="#f3f2ef"/>
+<rect x="644" y="389" width="6.5" height="13" rx="2" fill="#2a78d6"/>
+<text x="800" y="400" text-anchor="start" class="mb">4%</text>
+<text x="858" y="400" text-anchor="start" class="m">shiny</text>
+<text x="144.0" y="430" class="m" style="fill:#0b0b0b;font-size:12px">Sam</text>
+<text x="172.8" y="430" class="m" style="fill:#0b0b0b;font-size:12px">found</text>
+<text x="216.0" y="430" class="m" style="fill:#0b0b0b;font-size:12px">a</text>
+<text x="230.4" y="430" class="m" style="fill:#0b0b0b;font-size:12px">shiny</text>
+<text x="273.6" y="430" class="m" style="fill:#0b0b0b;font-size:12px">key</text>
+<text x="302.4" y="430" class="m" style="fill:#0b0b0b;font-size:12px">under</text>
+<text x="345.6" y="430" class="m" style="fill:#0b0b0b;font-size:12px">a</text>
+<text x="360.0" y="430" class="m" style="fill:#0b0b0b;font-size:12px">tree</text>
+<text x="396.0" y="430" class="m" style="fill:#0b0b0b;font-size:12px">in</text>
+<text x="417.6" y="430" class="m" style="fill:#0b0b0b;font-size:12px">the</text>
+<rect x="444.4" y="416" width="18.4" height="19" rx="3" fill="#eb6834"/>
+<text x="446.4" y="430" class="m" style="fill:#ffffff;font-size:12px">it</text>
+<text x="460.8" y="430" class="m" style="fill:#0b0b0b;font-size:12px">.</text>
+<text x="475.2" y="430" class="m" style="fill:#0b0b0b;font-size:12px">He</text>
+<text x="496.8" y="430" class="m" style="fill:#0b0b0b;font-size:12px">picked</text>
+<text x="547.2" y="430" class="m" style="fill:#0b0b0b;font-size:12px">up</text>
+<text x="568.8" y="430" class="m" style="fill:#0b0b0b;font-size:12px">the</text>
+<text x="130" y="430" text-anchor="end" class="s">garden → it</text>
+<rect x="644" y="419" width="150" height="13" rx="2" fill="#f3f2ef"/>
+<rect x="644" y="419" width="148.6" height="13" rx="2" fill="#2a78d6"/>
+<text x="800" y="430" text-anchor="start" class="mb">99%</text>
+<text x="858" y="430" text-anchor="start" class="m">key</text>
+<text x="144.0" y="460" class="m" style="fill:#0b0b0b;font-size:12px">Sam</text>
+<text x="172.8" y="460" class="m" style="fill:#0b0b0b;font-size:12px">found</text>
+<text x="216.0" y="460" class="m" style="fill:#0b0b0b;font-size:12px">a</text>
+<rect x="228.4" y="446" width="18.4" height="19" rx="3" fill="#eb6834"/>
+<text x="230.4" y="460" class="m" style="fill:#ffffff;font-size:12px">it</text>
+<text x="252.0" y="460" class="m" style="fill:#0b0b0b;font-size:12px">key</text>
+<text x="280.8" y="460" class="m" style="fill:#0b0b0b;font-size:12px">under</text>
+<text x="324.0" y="460" class="m" style="fill:#0b0b0b;font-size:12px">a</text>
+<text x="338.4" y="460" class="m" style="fill:#0b0b0b;font-size:12px">tree</text>
+<text x="374.4" y="460" class="m" style="fill:#0b0b0b;font-size:12px">in</text>
+<text x="396.0" y="460" class="m" style="fill:#0b0b0b;font-size:12px">the</text>
+<text x="424.8" y="460" class="m" style="fill:#0b0b0b;font-size:12px">garden</text>
+<text x="468.0" y="460" class="m" style="fill:#0b0b0b;font-size:12px">.</text>
+<text x="482.4" y="460" class="m" style="fill:#0b0b0b;font-size:12px">He</text>
+<text x="504.0" y="460" class="m" style="fill:#0b0b0b;font-size:12px">picked</text>
+<text x="554.4" y="460" class="m" style="fill:#0b0b0b;font-size:12px">up</text>
+<text x="576.0" y="460" class="m" style="fill:#0b0b0b;font-size:12px">the</text>
+<text x="130" y="460" text-anchor="end" class="s">shiny → it</text>
+<rect x="644" y="449" width="150" height="13" rx="2" fill="#f3f2ef"/>
+<rect x="644" y="449" width="147.7" height="13" rx="2" fill="#2a78d6"/>
+<text x="800" y="460" text-anchor="start" class="mb">98%</text>
+<text x="858" y="460" text-anchor="start" class="m">key</text>
+<text x="40" y="490" text-anchor="start" class="s">Perturbing the verb or the noun breaks the prediction: without “pet” the model no longer expects an animal, and without “dog”</text>
+<text x="40" y="506" text-anchor="start" class="s">it still expects one but is unsure which (28%). Perturbing words like “park”, “big”, “garden” or “shiny” changes almost nothing.</text>
 </svg>

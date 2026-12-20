@@ -6,7 +6,7 @@
     artifacts/embedding_matrix.svg        token ids -> vectors (one-hot x wte) and back (h x wte^T), one shared matrix
     artifacts/position_similarity.svg     how similar position vectors are: before vs. after training (--ckpt), sinusoidal for reference
     artifacts/attention_by_layer.svg      how far back each layer attends: distribution of per-prediction reach (--ckpt, data/)
-    artifacts/word_importance.svg         which earlier words the next-word prediction depends on, by occlusion (--ckpt)
+    artifacts/word_importance.svg         p(correct next word) when one earlier word is replaced, row by row (--ckpt)
     artifacts/input_output.svg            token ids -> embeddings, and hidden state -> logits -> next token
 
 Usage: python scripts/draw_diagrams.py [--out artifacts]
@@ -554,9 +554,9 @@ def attention_by_layer_figure(ckpt_path: Path, data_dir: Path, n_windows: int = 
 # ---------------------------------------------------------------------------------------------------------
 # 8. Which words matter for the next word: occlusion (needs a checkpoint)
 # ---------------------------------------------------------------------------------------------------------
-IMPORTANCE_EXAMPLES = [  # (text, correct next word)
-    ("Tom saw a big dog in the park. He smiled and wanted to pet the", " dog"),
-    ("Sam found a shiny key under a tree in the garden. He picked up the", " key"),
+IMPORTANCE_EXAMPLES = [  # (text, correct next word, the earlier words to replace one at a time)
+    ("Tom saw a big dog in the park. He smiled and wanted to pet the", " dog", [" pet", " dog", " park", " big"]),
+    ("Sam found a shiny key under a tree in the garden. He picked up the", " key", [" picked", " key", " garden", " shiny"]),
 ]
 FILLER = " it"  # the neutral word each earlier word is replaced with
 
@@ -575,48 +575,53 @@ def word_importance_figure(ckpt_path: Path):
     tok = load_tokenizer()
     filler = tok.encode(FILLER)[0]
 
-    def p_next(ids, target):
+    def predict(ids):  # p(next token) = softmax over the scores h · wte[v] of every token v
         with torch.no_grad():
-            return F.softmax(model(torch.tensor([ids]))[0, -1], dim=-1)[target].item()
+            return F.softmax(model(torch.tensor([ids]))[0, -1], dim=-1)
 
-    CW = 7.8  # monospace character width at 13px
-    d = SVG(780, 310, "Which words matter for the next word")
-    d.text(40, 38, "Which words matter for predicting the next word?", "t", "start")
-    d.text(40, 60, f"Each earlier word is replaced by “{FILLER.strip()}” in turn, and we measure how much the probability of the correct", "s", "start")
-    d.text(40, 76, "next word drops. Darker = the prediction depends more on that word. The outlined word is the one predicting.", "s", "start")
-    y = 120
-    for text, target in IMPORTANCE_EXAMPLES:
+    CW, LX, X0, BX, BW = 7.2, 130, 144, 644, 150  # char width at 12px, label column end, sentence x, bar x and width
+    ORANGE, BLUE = "#eb6834", "#2a78d6"
+    n_rows = sum(1 + len(r[2]) for r in IMPORTANCE_EXAMPLES)
+    d = SVG(980, 150 + n_rows * 30 + len(IMPORTANCE_EXAMPLES) * 34 + 40, "What happens when one word is replaced")
+    d.text(40, 38, "What happens to the prediction when one earlier word is replaced?", "t", "start")
+    d.text(40, 60, "p(correct word) is the model's probability for the correct next word: the softmax over the scores h · wte[v] of all V tokens,", "s", "start")
+    d.text(40, 76, f"where h is the model's final vector at the last word. Each perturbed input replaces one earlier word with “{FILLER.strip()}” (orange); the model is then run again.", "s", "start")
+
+    y = 112
+    for text, target, replace in IMPORTANCE_EXAMPLES:
         ids, t = tok.encode(text), tok.encode(target)[0]
-        base = p_next(ids, t)
-        q = len(ids) - 1  # the predicting position; replacing it would change the question itself
-        drops = [base - p_next(ids[:j] + [filler] + ids[j + 1:], t) for j in range(q)]
-        x = 40
-        for j, i in enumerate(ids):
-            word = tok.decode([i])
-            if j == 0:
-                word = word.lstrip(" ")
-            lead = len(word) - len(word.lstrip(" "))
-            w = word.lstrip(" ")
-            bx = x + lead * CW
-            if j < q:
-                a = max(0.0, drops[j])
-                d.add(f'<rect x="{bx - 2:.1f}" y="{y}" width="{len(w) * CW + 4:.1f}" height="22" rx="3" '
-                      f'fill="#eb6834" fill-opacity="{0.05 + 0.95 * a:.2f}"/>')
-                color = "#ffffff" if a > 0.5 else "#0b0b0b"
-                if a >= 0.5:  # label only the words the prediction depends on
-                    d.text(bx + len(w) * CW / 2, y + 38, f"−{a:.2f}", "m")
-            else:
-                d.add(f'<rect x="{bx - 2:.1f}" y="{y}" width="{len(w) * CW + 4:.1f}" height="22" rx="3" '
-                      'fill="#ffffff" stroke="#0b0b0b" stroke-width="1.5"/>')
-                color = "#0b0b0b"
-            d.add(f'<text x="{bx:.1f}" y="{y + 16}" text-anchor="start" class="mb" style="fill:{color}">{escape(w)}</text>')
-            x += len(word) * CW
-        d.path(f"M{x + 10:.1f},{y + 11} H{x + 34:.1f}")
-        d.rect(x + 36, y - 2, 104, 26, "data", 13)
-        d.text(x + 88, y + 16, f"{target.strip()}  {base:.0%}", "b")
-        y += 80
-    d.text(40, y - 6, "Two words carry each prediction: the verb says what kind of word comes next (something you can pet, or pick up),", "s", "start")
-    d.text(40, y + 10, "and the earlier noun says which one. Words like “big”, “park” or “garden” barely matter.", "s", "start")
+        toks = [tok.decode([i]) for i in ids]
+        d.text(LX, y, "changed", "s b", "end")
+        d.text(X0, y, "sentence given to the model", "s b", "start")
+        d.text(BX, y, f"p({target.strip()})", "s b", "start")
+        d.text(BX + BW + 64, y, "top guess", "s b", "start")
+        y += 14
+        rows = [(None, ids)] + [(w, ids[:toks.index(w)] + [filler] + ids[toks.index(w) + 1:]) for w in replace]
+        for w, row_ids in rows:
+            probs = predict(row_ids)
+            p_t = probs[t].item()
+            x = X0
+            for j, i in enumerate(row_ids):
+                piece = tok.decode([i]) if j else tok.decode([i]).lstrip(" ")
+                lead = len(piece) - len(piece.lstrip(" "))
+                word = piece.lstrip(" ")
+                if w is not None and j == toks.index(w):  # the replaced word
+                    d.add(f'<rect x="{x + lead * CW - 2:.1f}" y="{y + 2}" width="{len(word) * CW + 4:.1f}" height="19" rx="3" fill="{ORANGE}"/>')
+                    d.add(f'<text x="{x + lead * CW:.1f}" y="{y + 16}" class="m" style="fill:#ffffff;font-size:12px">{escape(word)}</text>')
+                else:
+                    d.add(f'<text x="{x + lead * CW:.1f}" y="{y + 16}" class="m" style="fill:#0b0b0b;font-size:12px">{escape(word)}</text>')
+                x += len(piece) * CW
+            label = "none" if w is None else f"{w.strip()} → {FILLER.strip()}"
+            d.text(LX, y + 16, label, "s", "end")
+            d.add(f'<rect x="{BX}" y="{y + 5}" width="{BW}" height="13" rx="2" fill="#f3f2ef"/>')
+            d.add(f'<rect x="{BX}" y="{y + 5}" width="{max(1.5, p_t * BW):.1f}" height="13" rx="2" fill="{BLUE}"/>')
+            d.text(BX + BW + 6, y + 16, f"{p_t:.0%}" if p_t >= 0.01 else (f"{p_t:.1%}" if p_t >= 0.001 else "<0.1%"), "mb", "start")
+            guess = tok.decode([probs.argmax().item()]).strip()
+            d.text(BX + BW + 64, y + 16, guess, "m", "start")
+            y += 30
+        y += 34
+    d.text(40, y - 18, "Perturbing the verb or the noun breaks the prediction: without “pet” the model no longer expects an animal, and without “dog”", "s", "start")
+    d.text(40, y - 2, "it still expects one but is unsure which (28%). Perturbing words like “park”, “big”, “garden” or “shiny” changes almost nothing.", "s", "start")
     d.save("word_importance.svg")
 
 
