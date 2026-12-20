@@ -31,7 +31,7 @@
 
 <rect width="1040" height="700" rx="12" class="bg"/>
 <text x="40" y="38" text-anchor="start" class="t">Input and output layers: token ids → vectors → next-token probabilities</text>
-<text x="40" y="60" text-anchor="start" class="s">A real example from the trained tiny model (C = 384). Each vector is drawn as its first 8 of 384 numbers.</text>
+<text x="40" y="60" text-anchor="start" class="s">An example from the trained tiny model. Each vector has C numbers; only the first 8 are drawn.</text>
 <text x="40" y="100" text-anchor="start" class="b">Input</text>
 <rect x="40" y="118" width="180" height="34" rx="6" class="data"/>
 <text x="130" y="140" text-anchor="middle">“Once upon a time”</text>
@@ -168,27 +168,27 @@
 <rect x="968" y="312" width="15" height="16" rx="2" fill="#52514e" fill-opacity="0.50"/>
 <text x="920" y="346" text-anchor="middle" class="m">x₀ at position 3</text>
 <text x="40" y="202" text-anchor="start" class="b">Token embedding</text>
-<text x="40" y="219" text-anchor="start" class="s">row  id  of wte  (50,257 × 384)</text>
+<text x="40" y="219" text-anchor="start" class="s">row  id  of wte  (V × C)</text>
 <text x="40" y="268" text-anchor="start" class="b">Position embedding</text>
-<text x="40" y="285" text-anchor="start" class="s">row  t  of wpe  (256 × 384)</text>
+<text x="40" y="285" text-anchor="start" class="s">row  t  of wpe  (T × C)</text>
 <text x="40" y="318" text-anchor="start" class="b">Input to block 1</text>
-<text x="40" y="335" text-anchor="start" class="s">x₀: (B = 1, T = 4, C = 384)</text>
+<text x="40" y="335" text-anchor="start" class="s">x₀: (B, T, C)</text>
 <path d="M40,380 H1000" stroke="#e1e0d9" stroke-width="1"/>
 <text x="40" y="414" text-anchor="start" class="b">Output</text>
 <text x="98" y="414" text-anchor="start" class="s">(every position predicts the token after it; the last one gives the next token to generate)</text>
 <rect x="40" y="440" width="180" height="70" rx="8" class="data"/>
 <text x="130" y="464" text-anchor="middle" class="b">hidden state h</text>
 <text x="130" y="482" text-anchor="middle" class="s">last position, after ln_f</text>
-<text x="130" y="498" text-anchor="middle" class="m">(384)</text>
+<text x="130" y="498" text-anchor="middle" class="m">(C)</text>
 <path d="M220,475 H246" class="a"/>
 <rect x="248" y="440" width="240" height="70" rx="8" class="out"/>
 <text x="368" y="463" text-anchor="middle" class="b">lm_head:  logits = h · wteᵀ</text>
 <text x="368" y="481" text-anchor="middle" class="s">score of token v = h · wte[v]</text>
-<text x="368" y="497" text-anchor="middle" class="m">(384 → 50,257)</text>
+<text x="368" y="497" text-anchor="middle" class="m">(C → V)</text>
 <path d="M488,475 H514" class="a"/>
 <rect x="516" y="440" width="170" height="70" rx="8" class="data"/>
 <text x="601" y="463" text-anchor="middle" class="b">logits</text>
-<text x="601" y="481" text-anchor="middle" class="s">one score per token</text>
+<text x="601" y="481" text-anchor="middle" class="s">one score per token  (V)</text>
 <text x="601" y="497" text-anchor="middle" class="m">“,” = 15.97 (highest)</text>
 <path d="M686,475 H712" class="a"/>
 <rect x="714" y="455" width="96" height="40" rx="8" class="ln"/>

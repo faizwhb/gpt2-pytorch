@@ -32,7 +32,6 @@
 <rect width="880" height="990" rx="12" class="bg"/>
 <text x="40" y="38" text-anchor="start" class="t">Multi-head causal self-attention (gpt/model/attention.py)</text>
 <text x="40" y="60" text-anchor="start" class="s">nh heads of size hd = C / nh, computed in parallel as one batched matmul.</text>
-<text x="40" y="76" text-anchor="start" class="s">tiny: nh = 6, hd = 64    ·    GPT-2 small: nh = 12, hd = 64</text>
 <text x="712" y="108" text-anchor="start" class="s b">tensor shape</text>
 <rect x="330" y="96" width="220" height="34" rx="17" class="data"/>
 <text x="440" y="118" text-anchor="middle">x  (from ln_1)</text>

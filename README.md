@@ -74,9 +74,9 @@ The same letter can mean different things in different papers: BERT's "L = 12, H
 
 ![Input: the text is tokenized into ids, each id selects a row of the token-embedding table, the row for its position is added from the position table, giving one vector per token. Output: the last hidden state is multiplied with the transposed token-embedding table to get one logit per vocabulary token, softmax turns them into probabilities, and the next token is picked](artifacts/input_output.svg)
 
-- **In:** an embedding is a **table lookup**. Token id 640 (" time") selects row 640 of the 50,257 × 384 `wte` table, and position 3 selects row 3 of `wpe`. Their sum is that token's input vector.
+- **In:** an embedding is a **table lookup**. Token id 640 (" time") selects row 640 of the V × C `wte` table, and position 3 selects row 3 of the T × C `wpe` table. Their sum is that token's input vector.
 - **Out:** the output layer runs the same table **in reverse**. The score (logit) for token *v* is the dot product of the final hidden state with row *v* of `wte`, so a token scores high when the hidden state points in the same direction as that token's embedding.
-- **Probabilities:** softmax turns the 50,257 logits into probabilities. In this real example from the trained `tiny` model, "Once upon a time" is followed by "," with probability 0.934.
+- **Probabilities:** softmax turns the V logits into probabilities. In this real example from the trained `tiny` model, "Once upon a time" is followed by "," with probability 0.934.
 - **In code:** `GPT.forward` and `GPT.generate` in [gpt/model/gpt.py](gpt/model/gpt.py), `PositionalEmbedding` in [gpt/model/embeddings.py](gpt/model/embeddings.py).
 
 ### Positional embeddings

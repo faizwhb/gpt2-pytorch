@@ -6,7 +6,8 @@
     artifacts/input_output.svg            token ids -> embeddings, and hidden state -> logits -> next token
 
 Usage: python scripts/draw_diagrams.py [--out artifacts]
-The example numbers in input_output.svg (token ids, probabilities) come from the trained tiny model.
+Dimensions are shown as symbols (B, T, C, N, nh, hd, V). The worked example in input_output.svg
+(token ids, logit, probabilities) comes from the trained tiny model.
 """
 
 import argparse
@@ -86,8 +87,7 @@ class SVG:
 # ---------------------------------------------------------------------------------------------------------
 d = SVG(780, 900, "GPT-2 architecture overview")
 d.text(40, 38, "GPT-2 architecture (the GPT class in gpt/model/)", "t", "start")
-d.text(40, 60, "B batch · T sequence length · C width (n_embd) · V vocabulary (50,257)", "s", "start")
-d.text(40, 76, "tiny: C = 384, N = 6 blocks    ·    GPT-2 small: C = 768, N = 12 blocks", "s", "start")
+d.text(40, 60, "B batch · T sequence length · C width (n_embd) · N blocks (n_layer) · V vocabulary size", "s", "start")
 
 SX = 300  # x of the residual stream
 d.rect(210, 98, 180, 34, "data", 17); d.text(SX, 120, "token ids  (B, T)")
@@ -164,7 +164,6 @@ d.save("transformer_block.svg")
 d = SVG(880, 990, "Multi-head causal self-attention")
 d.text(40, 38, "Multi-head causal self-attention (gpt/model/attention.py)", "t", "start")
 d.text(40, 60, "nh heads of size hd = C / nh, computed in parallel as one batched matmul.", "s", "start")
-d.text(40, 76, "tiny: nh = 6, hd = 64    ·    GPT-2 small: nh = 12, hd = 64", "s", "start")
 SX = 712  # shape column
 d.text(SX, 108, "tensor shape", "s b", "start")
 
@@ -231,7 +230,7 @@ d.save("attention.svg")
 # ---------------------------------------------------------------------------------------------------------
 d = SVG(1040, 700, "Input and output layers: token ids to embeddings and back")
 d.text(40, 38, "Input and output layers: token ids → vectors → next-token probabilities", "t", "start")
-d.text(40, 60, "A real example from the trained tiny model (C = 384). Each vector is drawn as its first 8 of 384 numbers.", "s", "start")
+d.text(40, 60, "An example from the trained tiny model. Each vector has C numbers; only the first 8 are drawn.", "s", "start")
 
 BLUE = [0.85, 0.25, 0.55, 0.15, 0.7, 0.35, 0.9, 0.45]
 GREEN = [0.3, 0.75, 0.2, 0.6, 0.45, 0.85, 0.25, 0.5]
@@ -261,9 +260,9 @@ for t, (cx, (tok, tid)) in enumerate(zip(COLS, TOKS)):
     d.text(cx, 256, f"wpe[{t}]", "m"); strip(cx, 262, "#1baf7a", GREEN, t * 5)
     d.text(cx, 303, "=", "b")
     strip(cx, 312, "#52514e", GRAY, t * 2); d.text(cx, 346, f"x₀ at position {t}", "m")
-d.text(40, 202, "Token embedding", "b", "start"); d.text(40, 219, "row  id  of wte  (50,257 × 384)", "s", "start")
-d.text(40, 268, "Position embedding", "b", "start"); d.text(40, 285, "row  t  of wpe  (256 × 384)", "s", "start")
-d.text(40, 318, "Input to block 1", "b", "start"); d.text(40, 335, "x₀: (B = 1, T = 4, C = 384)", "s", "start")
+d.text(40, 202, "Token embedding", "b", "start"); d.text(40, 219, "row  id  of wte  (V × C)", "s", "start")
+d.text(40, 268, "Position embedding", "b", "start"); d.text(40, 285, "row  t  of wpe  (T × C)", "s", "start")
+d.text(40, 318, "Input to block 1", "b", "start"); d.text(40, 335, "x₀: (B, T, C)", "s", "start")
 
 # divider
 d.add('<path d="M40,380 H1000" stroke="#e1e0d9" stroke-width="1"/>')
@@ -271,12 +270,12 @@ d.text(40, 414, "Output", "b", "start")
 d.text(98, 414, "(every position predicts the token after it; the last one gives the next token to generate)", "s", "start")
 
 d.rect(40, 440, 180, 70, "data"); d.text(130, 464, "hidden state h", "b"); d.text(130, 482, "last position, after ln_f", "s")
-d.text(130, 498, "(384)", "m")
+d.text(130, 498, "(C)", "m")
 d.path("M220,475 H246")
 d.rect(248, 440, 240, 70, "out"); d.text(368, 463, "lm_head:  logits = h · wteᵀ", "b")
-d.text(368, 481, "score of token v = h · wte[v]", "s"); d.text(368, 497, "(384 → 50,257)", "m")
+d.text(368, 481, "score of token v = h · wte[v]", "s"); d.text(368, 497, "(C → V)", "m")
 d.path("M488,475 H514")
-d.rect(516, 440, 170, 70, "data"); d.text(601, 463, "logits", "b"); d.text(601, 481, "one score per token", "s")
+d.rect(516, 440, 170, 70, "data"); d.text(601, 463, "logits", "b"); d.text(601, 481, "one score per token  (V)", "s")
 d.text(601, 497, "“,” = 15.97 (highest)", "m")
 d.path("M686,475 H712")
 d.rect(714, 455, 96, 40, "ln"); d.text(762, 480, "softmax")

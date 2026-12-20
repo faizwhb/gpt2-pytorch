@@ -31,8 +31,7 @@
 
 <rect width="780" height="900" rx="12" class="bg"/>
 <text x="40" y="38" text-anchor="start" class="t">GPT-2 architecture (the GPT class in gpt/model/)</text>
-<text x="40" y="60" text-anchor="start" class="s">B batch · T sequence length · C width (n_embd) · V vocabulary (50,257)</text>
-<text x="40" y="76" text-anchor="start" class="s">tiny: C = 384, N = 6 blocks    ·    GPT-2 small: C = 768, N = 12 blocks</text>
+<text x="40" y="60" text-anchor="start" class="s">B batch · T sequence length · C width (n_embd) · N blocks (n_layer) · V vocabulary size</text>
 <rect x="210" y="98" width="180" height="34" rx="17" class="data"/>
 <text x="300" y="120" text-anchor="middle">token ids  (B, T)</text>
 <path d="M300,132 V158" class="a"/>
