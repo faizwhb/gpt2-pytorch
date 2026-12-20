@@ -43,13 +43,12 @@ The figures below zoom in one level at a time: the whole model, one block, the a
 - Output head: × embedding matrixᵀ (C × V), so each C-dimensional vector becomes V logits
 - The input and output share one embedding matrix
 
-### Figure 2: single block of a transformer
+### Single Transformer Block
 
 ![One transformer block: LayerNorm then multi-head attention, added to the residual stream; then LayerNorm then the MLP, added to the residual stream](artifacts/transformer_block.svg)
 
-- **Attention:** tokens exchange information.
-- **MLP:** each token is processed on its own.
-- Each one normalizes its input with a LayerNorm and adds its output back to the stream.
+- LayerNorm → multi-head causal self-attention → added back to the stream
+- LayerNorm → MLP (C → 4C → GELU → C) → added back to the stream
 
 ### Figure 3: multi-head attention
 

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="780" height="550" viewBox="0 0 780 550" role="img" aria-label="One transformer block">
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="480" viewBox="0 62 780 480" role="img" aria-label="One transformer block">
 <title>One transformer block</title>
 <style>
   text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #0b0b0b; }
@@ -31,8 +31,7 @@
     <path d="M0,0 L10,5 L0,10 z" fill="#eb6834"/></marker>
 </defs>
 
-<rect width="780" height="550" rx="12" class="bg"/>
-<text x="40" y="38" text-anchor="start" class="t">One transformer block</text>
+<rect y="62" width="780" height="480" rx="12" class="bg"/>
 <rect x="130" y="82" width="340" height="34" rx="17" class="data"/>
 <text x="300" y="104" text-anchor="middle">x  from the previous block (or the embeddings)</text>
 <path d="M300,116 V478" class="res"/>

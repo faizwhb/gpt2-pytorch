@@ -137,8 +137,7 @@ d.save("architecture_overview.svg")
 # ---------------------------------------------------------------------------------------------------------
 # 2. One transformer block
 # ---------------------------------------------------------------------------------------------------------
-d = SVG(780, 550, "One transformer block")
-d.text(40, 38, "One transformer block", "t", "start")
+d = SVG(780, 480, "One transformer block", top=62)
 
 SX = 300
 d.rect(130, 82, 340, 34, "data", 17); d.text(SX, 104, "x  from the previous block (or the embeddings)")
